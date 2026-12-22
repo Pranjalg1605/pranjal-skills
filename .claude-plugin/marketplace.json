@@ -11,7 +11,12 @@
     {
       "name": "ruler",
       "source": "./ruler",
-      "description": "Rulers and guides (Shift + R) and Alt measuring (size, spacing, radius, colour names, hover and other states) over any product you run locally. Sets up a small browser add-on from a folder on your own computer; works on every localhost page, nothing added to the product."
+      "description": "Rulers and guides (Shift + R) over any product you run locally, like a design tool's rulers on the real page. Sets up a small browser add-on from a folder on your own computer; works on every localhost page, nothing added to the product."
+    },
+    {
+      "name": "inspect",
+      "source": "./inspect",
+      "description": "Hold Alt over any part of a product you run locally for its size, spacing, radius and colours (name + hex) in every state. Sets up a small browser add-on from a folder on your own computer; works on every localhost page, nothing added to the product."
     }
   ]
 }

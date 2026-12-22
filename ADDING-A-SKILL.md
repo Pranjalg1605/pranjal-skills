@@ -27,7 +27,7 @@ It is written for any Claude session, in any project, that Pranjal asks to "add 
    earlier "yes" does not cover a later push.
 5. **A change reaches colleagues only when the skill's version number goes up.** Every change to a skill raises
    `version` in that skill's `plugin.json`. Forget it and nobody receives the change.
-6. **The `ruler` folder is generated.** Never edit it by hand (see "The ruler" below).
+6. **The `ruler` and `inspect` folders are generated.** Never edit them by hand (see "ruler and inspect" below).
 7. **Never switch the computer's signed-in GitHub account.** Other work on this computer depends on the account
    that is active. Use the one-command form under "Saving and sending".
 
@@ -101,10 +101,12 @@ its entry in the index. Lower-case letters and hyphens only.
 3. Update the skill's README section when what a colleague sees or does has changed.
 4. Check it, show him, wait for his word, then save and send.
 
-## The ruler
+## ruler and inspect
 
-`ruler/` is written by a build, from the tool's home in his personal skill folder. Its manual is
-`~/.claude/skills/ruler/SKILL.md`; read that before changing the tool.
+These two skills are one tool underneath: a single browser add-on that carries the rulers (Shift + R) and Alt
+inspecting, and shows only the tools whose skills a person has installed. `ruler/` and `inspect/` are both written
+by one build, from the tool's home in his personal skill folder. Its manual is `~/.claude/skills/ruler/SKILL.md`;
+read that before changing the tool.
 
 To put a new version of the tool here, run this from anywhere:
 
@@ -112,9 +114,11 @@ To put a new version of the tool here, run this from anywhere:
 node "<his home folder>/.claude/skills/ruler/build.cjs" --share "<this library's folder>"
 ```
 
-It rebuilds the add-on, rewrites `ruler/`, keeps the index entry in step, raises the version by itself when
-anything shared has changed, and refuses to write if it finds something private. It commits and pushes nothing.
-Then check, show him, and save and send as for any other skill.
+It rebuilds the add-on, rewrites `ruler/` and `inspect/`, keeps both index entries in step, raises each skill's
+version by itself when anything it carries has changed, and refuses to write if it finds something private. It
+commits and pushes nothing. Then check, show him, and save and send as for any other skill.
+
+The two always go out together: they carry the same add-on, and the newer copy wins on a colleague's computer.
 
 ## A skill that runs something by itself
 

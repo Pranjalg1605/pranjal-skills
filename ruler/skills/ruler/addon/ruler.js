@@ -6,7 +6,7 @@
   if (window.top !== window) return;
   if (window.__rulerTool) return;
   window.__rulerTool = true;
-  const VERSION = "2026.12.22.953";
+  const VERSION = "2026.12.22.988";
   const STYLES = '/* Ruler and Measure. BUILT FILE: change the source, not this. */\n.mdt-ruler {\n  --rl-size: 20px;\n  --rl-red: #F24822;\n  --rl-red-chip: #C8320B;\n  --rl-blue: #0C8CE9;\n  --rl-blue-chip: #0B6BCB;\n  --rl-ground: rgb(219 234 254 / 0.96);\n  --rl-edge: #93C5FD;\n  --rl-ink: #1D4ED8;\n  --rl-ink-strong: #1E3A8A;\n  --rl-tick: #3B82F6;\n  --rl-faint: rgb(59 130 246 / 0.5);\n  --rl-mark: #DC2626;\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  pointer-events: none;\n  font-family: var(--mdt-font-sans, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);\n  font-variant-numeric: tabular-nums;\n}\n.mdt-ruler[data-rl-dark] {\n  --rl-ground: rgb(30 58 138 / 0.96);\n  --rl-edge: #1D4ED8;\n  --rl-ink: #BFDBFE;\n  --rl-ink-strong: #EFF6FF;\n  --rl-tick: #93C5FD;\n  --rl-faint: rgb(147 197 253 / 0.5);\n  --rl-mark: #FB923C;\n}\n.mdt-ruler .rl-measure {\n  z-index: 1;\n}\n.mdt-ruler .rl-guides {\n  position: absolute;\n  inset: 0;\n  z-index: 2;\n}\n.mdt-ruler .rl-bar {\n  z-index: 3;\n}\n.mdt-ruler .rl-corner {\n  z-index: 4;\n}\n.mdt-ruler .rl-bar {\n  position: absolute;\n  overflow: hidden;\n  pointer-events: auto;\n  touch-action: none;\n  user-select: none;\n  background-color: var(--rl-ground);\n  background-repeat: no-repeat;\n}\n.mdt-ruler .rl-top {\n  left: 0;\n  right: 0;\n  top: 0;\n  height: var(--rl-size);\n  border-bottom: 1px solid var(--rl-edge);\n  cursor: row-resize;\n  background-image:\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 100px),\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 50px),\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-faint) 0 1px,\n      transparent 1px 10px);\n  background-size:\n    100% 100%,\n    100% 8px,\n    100% 4px;\n  background-position: 0 100%;\n}\n.mdt-ruler .rl-left {\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: var(--rl-size);\n  border-right: 1px solid var(--rl-edge);\n  cursor: col-resize;\n  background-image:\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 100px),\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 50px),\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-faint) 0 1px,\n      transparent 1px 10px);\n  background-size:\n    100% 100%,\n    8px 100%,\n    4px 100%;\n  background-position: 100% 0;\n}\n.mdt-ruler .rl-corner {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: var(--rl-size);\n  height: var(--rl-size);\n  pointer-events: auto;\n  cursor: default;\n  background: var(--rl-ground);\n  border-right: 1px solid var(--rl-edge);\n  border-bottom: 1px solid var(--rl-edge);\n}\n.mdt-ruler .rl-num {\n  position: absolute;\n  font-size: 9px;\n  line-height: 1;\n  letter-spacing: 0.01em;\n  color: var(--rl-ink);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-num {\n  top: 2px;\n}\n.mdt-ruler .rl-left .rl-num {\n  left: 2px;\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}\n.mdt-ruler .rl-mark {\n  position: absolute;\n  background: var(--rl-mark);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-mark {\n  top: 0;\n  bottom: 0;\n  width: 1px;\n}\n.mdt-ruler .rl-left .rl-mark {\n  left: 0;\n  right: 0;\n  height: 1px;\n}\n.mdt-ruler .rl-mark-val {\n  position: absolute;\n  font-size: 9px;\n  line-height: 1;\n  font-weight: 600;\n  color: var(--rl-ink-strong);\n  background: var(--rl-ground);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-mark-val {\n  top: 1px;\n  padding: 1px 3px 1px 2px;\n}\n.mdt-ruler .rl-left .rl-mark-val {\n  left: 1px;\n  padding: 2px 1px 3px;\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}\n.mdt-ruler .rl-guide {\n  position: absolute;\n  pointer-events: auto;\n  touch-action: none;\n  user-select: none;\n}\n.mdt-ruler .rl-guide::before {\n  content: "";\n  position: absolute;\n  background: var(--rl-red);\n}\n.mdt-ruler .rl-guide-y {\n  left: 0;\n  right: 0;\n  height: 9px;\n  margin-top: -4px;\n  cursor: row-resize;\n}\n.mdt-ruler .rl-guide-y::before {\n  left: 0;\n  right: 0;\n  top: 4px;\n  height: 1px;\n}\n.mdt-ruler .rl-guide-x {\n  top: 0;\n  bottom: 0;\n  width: 9px;\n  margin-left: -4px;\n  cursor: col-resize;\n}\n.mdt-ruler .rl-guide-x::before {\n  top: 0;\n  bottom: 0;\n  left: 4px;\n  width: 1px;\n}\n.mdt-ruler .rl-guide b {\n  position: absolute;\n  font-size: 10px;\n  line-height: 1;\n  font-weight: 600;\n  padding: 2px 4px;\n  border-radius: 3px;\n  color: #fff;\n  background: var(--rl-red-chip);\n  white-space: nowrap;\n  pointer-events: none;\n}\n.mdt-ruler .rl-guide.rl-picked::before {\n  background: var(--rl-blue);\n}\n.mdt-ruler .rl-guide.rl-picked b {\n  background: var(--rl-blue-chip);\n}\n.mdt-ruler .rl-guide-y.rl-picked::before {\n  height: 2px;\n  top: 3.5px;\n}\n.mdt-ruler .rl-guide-x.rl-picked::before {\n  width: 2px;\n  left: 3.5px;\n}\n.mdt-ruler .rl-guide-y b {\n  left: calc(var(--rl-size) + 4px);\n  top: 7px;\n}\n.mdt-ruler .rl-guide-x b {\n  top: calc(var(--rl-size) + 4px);\n  left: 7px;\n}\n.mdt-ruler .rl-measure {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.mdt-ruler .rl-box {\n  position: absolute;\n  box-sizing: border-box;\n}\n.mdt-ruler .rl-box-pin {\n  border: 1px solid var(--rl-blue);\n  background: rgb(12 140 233 / 0.16);\n}\n.mdt-ruler .rl-box-hover {\n  border: 1px solid var(--rl-red);\n}\n.mdt-ruler .rl-box-outer {\n  border: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-line {\n  position: absolute;\n  background: var(--rl-red);\n}\n.mdt-ruler .rl-dash-h {\n  position: absolute;\n  height: 0;\n  border-top: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-dash-v {\n  position: absolute;\n  width: 0;\n  border-left: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-chip {\n  position: absolute;\n  font-size: 11px;\n  line-height: 1;\n  font-weight: 600;\n  padding: 3px 5px;\n  border-radius: 4px;\n  color: #fff;\n  background: var(--rl-red-chip);\n  white-space: nowrap;\n}\n.mdt-ruler .rl-chip-size {\n  background: var(--rl-blue-chip);\n}\n.mdt-ruler .rl-held {\n  position: absolute;\n  z-index: 5;\n  top: 28px;\n  left: 50%;\n  transform: translateX(-50%);\n  padding: 6px 10px;\n  border-radius: 6px;\n  font-size: 11.5px;\n  line-height: 1.2;\n  font-weight: 600;\n  white-space: nowrap;\n  color: #fff;\n  background: var(--rl-blue-chip);\n  box-shadow: 0 4px 12px rgb(0 0 0 / 0.24);\n}\n.mdt-ruler .rl-held[hidden] {\n  display: none;\n}\n.mdt-ruler .rl-card {\n  position: absolute;\n  box-sizing: border-box;\n  display: grid;\n  gap: 6px;\n  padding: 9px 11px;\n  background: #0F172A;\n  color: #fff;\n  border: 1px solid rgb(255 255 255 / 0.18);\n  border-radius: 8px;\n  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);\n  font-size: 11.5px;\n  line-height: 1.2;\n  white-space: nowrap;\n}\n.mdt-ruler .rl-card-live {\n  pointer-events: auto;\n}\n.mdt-ruler .rl-card-full {\n  min-width: 320px;\n}\n.mdt-ruler .rl-stage {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 84px;\n  max-height: 172px;\n  padding: 18px;\n  margin: -1px -3px 2px;\n  border: 1px solid rgb(255 255 255 / 0.14);\n  border-radius: 6px;\n  overflow: hidden;\n  white-space: normal;\n  line-height: normal;\n  font-size: initial;\n  color: initial;\n  background-color: #334155;\n  background-image:\n    conic-gradient(\n      #475569 25%,\n      transparent 0 50%,\n      #475569 0 75%,\n      transparent 0);\n  background-size: 12px 12px;\n}\n.mdt-ruler .rl-stage-frame {\n  flex: none;\n  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);\n}\n.mdt-ruler .rl-stage-note {\n  font-size: 11px;\n  color: #94A3B8;\n  background: #0F172A;\n  padding: 4px 8px;\n  border-radius: 4px;\n}\n.mdt-ruler .rl-stage-scale {\n  position: absolute;\n  right: 6px;\n  bottom: 5px;\n  font-size: 9.5px;\n  line-height: 1;\n  padding: 2px 4px;\n  border-radius: 3px;\n  color: #E2E8F0;\n  background: rgb(15 23 42 / 0.82);\n}\n.mdt-ruler .rl-tabs {\n  display: flex;\n  gap: 2px;\n  padding: 2px;\n  margin: 0 -3px 2px;\n  border-radius: 6px;\n  background: rgb(255 255 255 / 0.07);\n}\n.mdt-ruler .rl-tab {\n  flex: 1;\n  text-align: center;\n  padding: 5px 6px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-tab-same {\n  color: #64748B;\n}\n.mdt-ruler .rl-tab-on {\n  background: #F8FAFC;\n  color: #0F172A;\n}\n.mdt-ruler .rl-card-live .rl-tab {\n  cursor: pointer;\n}\n.mdt-ruler .rl-card-live .rl-tab:not(.rl-tab-on):hover {\n  background: rgb(255 255 255 / 0.1);\n}\n.mdt-ruler .rl-hint {\n  font-size: 10.5px;\n  color: #94A3B8;\n  text-align: center;\n}\n.mdt-ruler .rl-k-changed {\n  color: #7DD3FC;\n}\n.mdt-ruler .rl-row {\n  display: grid;\n  grid-template-columns: 52px 12px minmax(0, auto) 1fr;\n  column-gap: 8px;\n  align-items: center;\n}\n.mdt-ruler .rl-card-live .rl-row[data-copy] {\n  cursor: copy;\n}\n.mdt-ruler .rl-card-live .rl-row[data-copy]:hover .rl-n {\n  text-decoration: underline;\n}\n.mdt-ruler .rl-k {\n  color: #94A3B8;\n}\n.mdt-ruler .rl-plain {\n  grid-column: 2 / -1;\n  font-weight: 600;\n}\n.mdt-ruler .rl-sw {\n  width: 12px;\n  height: 12px;\n  box-sizing: border-box;\n  border-radius: 3px;\n  border: 1px solid rgb(255 255 255 / 0.4);\n}\n.mdt-ruler .rl-n {\n  font-weight: 600;\n}\n.mdt-ruler .rl-off {\n  color: #FCD34D;\n}\n.mdt-ruler .rl-near {\n  display: inline;\n  margin-left: 6px;\n  font-weight: 500;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-hex {\n  justify-self: end;\n  padding-left: 10px;\n  font-family: var(--mdt-font-mono, ui-monospace, monospace);\n  color: #E2E8F0;\n}\n.mdt-ruler {\n  font-size: 12px;\n  font-weight: 400;\n  font-style: normal;\n  line-height: 1.2;\n  letter-spacing: normal;\n  word-spacing: normal;\n  text-transform: none;\n  text-align: left;\n  text-indent: 0;\n  text-shadow: none;\n  direction: ltr;\n  color: #0F172A;\n}\n.mdt-ruler,\n.mdt-ruler [class^=rl-],\n.mdt-ruler [class^=rl-]::before,\n.mdt-ruler [class^=rl-]::after {\n  box-sizing: border-box;\n}\n.mdt-ruler .rl-guide b,\n.mdt-ruler .rl-chip,\n.mdt-ruler .rl-n,\n.mdt-ruler .rl-plain,\n.mdt-ruler .rl-tab,\n.mdt-ruler .rl-held,\n.mdt-ruler .rl-mark-val {\n  font-style: normal;\n}\n';
   if (!(typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id)) {
     const tag = document.createElement("style");
@@ -1036,8 +1036,22 @@
     clearTimeout(settling);
     settling = setTimeout(paint, 450);
   };
+  let can = { ruler: true, inspect: true };
+  const enforce = () => {
+    if (!can.ruler && rulerOn()) setRuler(false);
+    if (!can.inspect && measureOn()) {
+      setMeasure(false);
+      try {
+        localStorage.removeItem(KEY_MEASURE);
+      } catch {
+      }
+    }
+  };
   const startTool = () => {
-    if (!undoStart && !builtIn()) undoStart = initRuler();
+    if (!undoStart && !builtIn()) {
+      enforce();
+      undoStart = initRuler();
+    }
   };
   const stopTool = () => {
     if (undoStart) {
@@ -1050,31 +1064,45 @@
     else startTool();
     repaint();
   };
-  const state = () => ({ ruler: rulerOn(), measure: measureOn(), builtIn: builtIn(), version: VERSION });
+  const state = () => ({ ruler: rulerOn(), measure: measureOn(), builtIn: builtIn(), version: VERSION, can });
   const begin = () => {
     new MutationObserver(sync).observe(document.documentElement, { attributes: true });
     new MutationObserver(repaint).observe(document.body, { attributes: true, childList: true });
+    subscribeRuler(enforce);
     subscribeRuler(repaint);
     sync();
   };
-  if (document.body) begin();
-  else document.addEventListener("DOMContentLoaded", begin, { once: true });
+  const start = () => {
+    if (document.body) begin();
+    else document.addEventListener("DOMContentLoaded", begin, { once: true });
+  };
   if (asAddon) {
+    let asked = false;
+    const go = (tools) => {
+      if (asked) return;
+      asked = true;
+      if (tools) can = { ruler: tools.ruler !== false, inspect: tools.inspect !== false };
+      start();
+    };
     try {
-      chrome.runtime.sendMessage({ to: "ruler-worker" }, () => {
+      chrome.runtime.sendMessage({ to: "ruler-worker", ask: "tools" }, (answer) => {
         void chrome.runtime.lastError;
+        go(answer || null);
       });
     } catch {
+      go(null);
     }
+    setTimeout(() => go(null), 1500);
     chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       if (!msg || msg.to !== "ruler-tool") return;
       if (!builtIn()) {
-        if (msg.set === "ruler") setRuler(!!msg.on);
-        if (msg.set === "measure") setMeasure(!!msg.on);
+        if (msg.set === "ruler" && can.ruler) setRuler(!!msg.on);
+        if (msg.set === "measure" && can.inspect) setMeasure(!!msg.on);
       }
       reply(state());
     });
   } else {
+    start();
     window.RulerTool = { setRuler, setMeasure, rulerOn, measureOn, subscribe: subscribeRuler, version: VERSION };
   }
 })();

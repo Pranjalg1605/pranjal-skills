@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /* Proves the add-on on one local page: loads the REAL add-on into a throwaway browser, opens the address, switches
- * the rulers on, measures one part with Alt, and saves pictures to look at.
+ * the rulers on, inspects one part with Alt, and saves pictures to look at.
  *
- *   node check.cjs <address> [--out <folder>] [--dark] [--part "<css selector>"]
+ *   node check.cjs <address> [--tool ruler|inspect] [--out <folder>] [--dark] [--part "<css selector>"]
  *
+ *   --tool      prove only the rulers, or only Alt inspecting (default: both)
  *   <address>   a page on this computer, e.g. http://localhost:5173/settings
  *   --out       where the pictures go (default: a new folder in the system's temp folder; its path is printed)
  *   --dark      ask the page for its dark look through the system setting (a product with its own theme switch
  *               needs that switched by hand first: say so instead of trusting this flag)
- *   --part      what to measure (default: the first button on the page, else the first heading)
+ *   --part      what to inspect (default: the first button on the page, else the first heading)
  *
  * The browser driver (Playwright) is looked for in this order: RULER_PLAYWRIGHT, the folder this is run from
  * (its scripts/browser.cjs helper, then its node_modules), any folder listed one per line in
@@ -23,6 +24,9 @@ const flag = (name) => { const i = args.indexOf(name); return i === -1 ? null : 
 const url = args.find((a) => /^https?:\/\//.test(a));
 if (!url) { console.error("Give the page's address, e.g. node check.cjs http://localhost:5173/"); process.exit(2); }
 const ADDON = path.join(__dirname, "addon");
+const only = flag("--tool");
+const doRuler = only !== "inspect";
+const doInspect = only !== "ruler";
 const OUT = flag("--out") || fs.mkdtempSync(path.join(os.tmpdir(), "ruler-check-shots-"));
 const KNOWN = (() => { try { return fs.readFileSync(path.join(process.env.RULER_HOME || path.join(os.homedir(), ".ruler-tool"), "playwright.txt"), "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean); } catch { return []; } })();
 
@@ -61,14 +65,17 @@ function driver() {
     await pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
     const own = await pg.evaluate(() => document.documentElement.hasAttribute("data-ruler-built-in"));
     if (own) lines.push("NOTE this product carries its own copy of the tool: the add-on stands down here, and the checks below read the product's copy");
+    if (doRuler) {
     await pg.keyboard.press("Shift+R");
     await pg.waitForTimeout(300);
     const rulers = await pg.evaluate(() => { const r = document.querySelector(".mdt-ruler"); const t = document.querySelector(".mdt-ruler .rl-top"); return { layers: document.querySelectorAll(".mdt-ruler").length, top: t ? t.getBoundingClientRect().height : 0, dark: !!r && (r.hasAttribute("data-rl-dark") || document.documentElement.getAttribute("data-theme") === "dark") }; });
     say(rulers.layers === 1 && rulers.top === 20, "Shift + R shows one set of rulers, 20 px", JSON.stringify(rulers));
+    }
     const pick = flag("--part");
     const part = pick ? pg.locator(pick).first() : (await pg.locator("button:visible").count()) ? pg.locator("button:visible").first() : pg.locator("h1:visible, h2:visible, h3:visible").first();
     const box = await part.boundingBox().catch(() => null);
-    if (!box) say(false, "a part to measure was found" + (pick ? " (" + pick + ")" : ""));
+    if (!doInspect) { /* rulers only */ }
+    else if (!box) say(false, "a part to inspect was found" + (pick ? " (" + pick + ")" : ""));
     else {
       const x = box.x + box.width / 2, y = box.y + box.height / 2;
       await pg.mouse.move(x, y);
@@ -81,15 +88,17 @@ function driver() {
       await pg.keyboard.up("Alt");
       await pg.keyboard.press("Escape");
     }
-    await pg.screenshot({ path: path.join(OUT, "rulers.png") });
-    await pg.keyboard.press("Shift+R");
-    await pg.waitForTimeout(200);
-    say((await pg.locator(".mdt-ruler .rl-top").count()) === 0, "Shift + R again hides the rulers");
+    if (doRuler) {
+      await pg.screenshot({ path: path.join(OUT, "rulers.png") });
+      await pg.keyboard.press("Shift+R");
+      await pg.waitForTimeout(200);
+      say((await pg.locator(".mdt-ruler .rl-top").count()) === 0, "Shift + R again hides the rulers");
+    }
     say(errors.length === 0, "the page raised no errors", errors.join(" | ").slice(0, 300));
   } catch (e) { failed = true; lines.push("CRASH " + String(e.message).split("\n")[0]); }
   await ctx.close();
   try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* the system clears it later */ }
   console.log(lines.join("\n"));
-  console.log("PICTURES: " + OUT + " (rulers.png, measure.png) - open them and look before saying it works");
+  console.log("PICTURES: " + OUT + " (" + [doRuler && "rulers.png", doInspect && "measure.png"].filter(Boolean).join(", ") + ") - open them and look before saying it works");
   process.exit(failed || lines.some((l) => l.startsWith("FAIL")) ? 1 : 0);
 })();

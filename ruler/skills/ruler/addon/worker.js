@@ -1,4 +1,7 @@
-/* Two jobs, both about staying current.
+/* Three jobs.
+ *
+ * 0. Which tools are switched on: one add-on carries the rulers and Alt inspecting, and each shows only while its
+ *    skill is installed. The skills' setup.cjs writes features.json into this folder; a page asks as it loads.
  *
  * 1. A newer build in this folder: when the files here are replaced, the add-on restarts itself, so nobody has to
  *    press a reload button. It looks once a minute, when the browser starts, when a local page loads and when the
@@ -37,5 +40,16 @@ chrome.alarms.get(NEWS, (alarm) => { if (!alarm) chrome.alarms.create(NEWS, { pe
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === BUILD) check(); if (alarm.name === NEWS) news(); });
 chrome.runtime.onStartup.addListener(() => { check(); news(); });
 chrome.runtime.onInstalled.addListener(news);
-chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.to === "ruler-worker") check(); });
+/* no file (a copy loaded straight from the skill's own folder) or an unreadable one: both tools */
+async function tools() {
+  try { const f = await local("features.json"); return { ruler: f.ruler !== false, inspect: f.inspect !== false }; }
+  catch { return { ruler: true, inspect: true }; }
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.to !== "ruler-worker") return undefined;
+  check();
+  if (msg.ask !== "tools") return undefined;
+  tools().then(reply);
+  return true;  // the answer comes a moment later
+});
 check();

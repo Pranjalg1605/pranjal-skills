@@ -1,0 +1,15 @@
+{
+  "description": "Keeps the browser add-on's folder current and this skill's tool switched on in it. Each time Claude Code starts, the add-on that came with this skill is copied to its folder in the home folder (.ruler-tool/addon) when that copy is older. It prints nothing, sends nothing and touches nothing else.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/inspect/setup.cjs\" --quiet --tool inspect"
+          }
+        ]
+      }
+    ]
+  }
+}

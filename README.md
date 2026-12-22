@@ -14,10 +14,14 @@ Open Claude Code and run these, one at a time.
 /plugin marketplace add https://github.com/Pranjalg1605/pranjal-skills
 ```
 
-**2. Install the skill you want**
+**2. Install the skills you want**
 
 ```
 /plugin install ruler@pranjal-skills
+```
+
+```
+/plugin install inspect@pranjal-skills
 ```
 
 **3. Switch on updates**
@@ -29,37 +33,58 @@ versions in the background and uses them from the next time it starts. You never
 
 **4. Restart Claude Code**
 
-The new skill shows up after a restart (or after `/reload-plugins`).
+New skills show up after a restart (or after `/reload-plugins`).
 
 ## The skills
 
 | Skill | What it does | Start it with |
 |---|---|---|
-| [ruler](#ruler) | Rulers, guides and measuring over any product running on your own computer | `/ruler` |
+| [ruler](#ruler) | Rulers and guides over any product running on your own computer | `/ruler` |
+| [inspect](#inspect) | Hold Alt over any part for its size, spacing, radius and colours | `/inspect` |
 
 ### ruler
 
-A design tool's rulers, guides and measuring, laid over the real running product, so alignment, spacing and colours
-can be checked on the real thing. It works on every page served from your own computer (`localhost`), whatever the
-product, and adds nothing to the product's files.
+A design tool's rulers and guides, laid over the real running product, so alignment can be checked on the real
+thing.
 
 | Key | What it does |
 |---|---|
-| Shift + R | Rulers on or off. Drag a guide out of a ruler; click it and press Backspace to remove it. |
+| Shift + R | Rulers on or off. Switching off clears the guides. |
+| Drag from a ruler | Pulls out a guide, with its position shown as it moves. |
+| Click a guide | Selects it. Backspace or Delete removes it. |
+| Double-click the corner square | Clears every guide. |
+
+### inspect
+
+A design tool's inspect panel, on the real running product: hold Alt over a part and read what it really is.
+
+| Key | What it does |
+|---|---|
 | Alt + hover | A part's size, its spacing, and a card with radius and colours (palette name + hex). |
 | Alt + click | Fixes a part; hover another for the distance between the two. |
-| Alt + H | Keeps measuring on with no key held. |
+| Alt + H | Keeps inspecting on with no key held. |
+| Alt + Up / Down | Steps out to the surrounding box, and back in. |
 | Left / Right on the card | The part's states: Default, Hover, Active, Focused, Disabled. |
 | Esc | Clears what is on screen. |
 
 On a Mac, Alt is the Option key.
 
-**First use:** run `/ruler`. It puts a small browser add-on in a folder on your computer and walks you through
+Alt inspecting was part of `ruler` in its first version (0.1.0). It is now this skill of its own.
+
+### ruler and inspect share one browser add-on
+
+Both work on every page served from your own computer (`localhost`), whatever the product, and add nothing to the
+product's files. They come as one small browser add-on that shows only the tools whose skills you have installed.
+
+**First use:** run `/ruler` or `/inspect`. It puts the add-on in a folder on your computer and walks you through
 loading it into Chrome or Edge: four clicks, about a minute, once. Nothing comes from a store and nothing is sent
 anywhere.
 
-**Updates:** none to run. Each time Claude Code starts, the skill refreshes the add-on's folder, and the add-on
-restarts itself on the new version within a minute. Reload the page you are measuring.
+**Adding the second skill later:** install it, restart Claude Code, reload your page. Nothing new to load in the
+browser.
+
+**Updates:** none to run. Each time Claude Code starts, the skills refresh the add-on's folder, and the add-on
+restarts itself on the new version within a minute. Reload the page you are working on.
 
 **Needs:** Node.js on your computer, and Chrome, Edge or another Chromium browser with **Developer mode** left
 switched on. The browser switches off any add-on loaded from a folder the moment Developer mode goes off.
@@ -73,8 +98,9 @@ step, and the hex is always exact.
 - **A skill is instructions plus small programs that run on your computer.** With auto-update on, a new version
   arrives without you looking at it first. Install from here only if you trust me with that, the same as any
   other shared library.
-- **`ruler` runs one small step each time Claude Code starts.** It copies the add-on that came with the skill into
-  its folder in your home folder (`.ruler-tool/addon`) when that copy is older. It prints nothing and sends nothing.
+- **`ruler` and `inspect` each run one small step every time Claude Code starts.** It copies the add-on that came
+  with the skill into its folder in your home folder (`.ruler-tool/addon`) when that copy is older, and notes
+  which of the two tools you have. It prints nothing and sends nothing.
 
 ## Updating by hand
 
@@ -83,6 +109,7 @@ Only if you left auto-update off. In a terminal, outside Claude Code:
 ```
 claude plugin marketplace update pranjal-skills
 claude plugin update ruler@pranjal-skills
+claude plugin update inspect@pranjal-skills
 ```
 
 Then restart Claude Code.
@@ -93,11 +120,12 @@ In a terminal, outside Claude Code:
 
 ```
 claude plugin uninstall ruler@pranjal-skills
+claude plugin uninstall inspect@pranjal-skills
 claude plugin marketplace remove pranjal-skills
 ```
 
-For `ruler`, also remove the add-on from your browser's add-ons page and delete the `.ruler-tool` folder in your
-home folder.
+After removing both, also remove the add-on from your browser's add-ons page and delete the `.ruler-tool` folder
+in your home folder.
 
 ## Adding or changing a skill here
 

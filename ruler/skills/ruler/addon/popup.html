@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ruler and Measure</title>
+<title>Ruler and Inspect</title>
 <style>
   :root {
     --ground: #FFFFFF; --ink: #0F172A; --soft: #475569; --line: #E2E8F0; --sunken: #F8FAFC;
@@ -15,6 +15,7 @@
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
   body {
     width: 304px; padding: 14px 14px 10px;
@@ -57,11 +58,12 @@
     background: var(--key-ground); color: var(--ink); font: 600 11px/1.4 ui-sans-serif, system-ui, "Segoe UI", sans-serif; text-align: center;
   }
   kbd.arrow { font-size: 13px; line-height: 1.2; font-family: "Segoe UI Symbol", "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+  .more { margin: 10px 0 0; font-size: 12px; color: var(--soft); }
   footer { margin-top: 12px; font-size: 11px; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
-  <h1><img src="icon48.png" alt="">Ruler and Measure</h1>
+  <h1><img src="icon48.png" alt="">Ruler and Inspect</h1>
   <p class="note" id="note" hidden></p>
   <div class="news" id="news" hidden>
     <b>A newer version is out</b>
@@ -69,27 +71,28 @@
     <div class="line"><code id="news-line"></code><button id="news-copy" type="button">Copy</button></div>
   </div>
 
-  <div class="tool">
+  <div class="tool" data-tool="ruler">
     <div><b>Ruler</b><span>Rulers and guides over the page</span></div>
     <button class="switch" id="ruler" role="switch" aria-checked="false" aria-label="Show the ruler"></button>
   </div>
-  <div class="tool">
-    <div><b>Measure</b><span>Hold Alt and hover a part</span></div>
-    <button class="switch" id="measure" role="switch" aria-checked="false" aria-label="Measure with Alt"></button>
+  <div class="tool" data-tool="inspect">
+    <div><b>Inspect</b><span>Hold Alt and hover a part</span></div>
+    <button class="switch" id="measure" role="switch" aria-checked="false" aria-label="Inspect with Alt"></button>
   </div>
 
   <h2>Keys</h2>
   <dl>
-    <dt><kbd>Shift</kbd> <kbd>R</kbd></dt><dd>Rulers on or off. Off clears the guides.</dd>
-    <dt>Drag a ruler</dt><dd>Pulls out a guide. Click it, then <kbd>Backspace</kbd> removes it.</dd>
-    <dt><kbd>Alt</kbd> + hover</dt><dd>Size, spacing, radius and colours of a part.</dd>
-    <dt><kbd>Alt</kbd> + click</dt><dd>Fixes a part. Hover another for the distance.</dd>
-    <dt><kbd>Alt</kbd> <kbd>H</kbd></dt><dd>Keeps measuring on without holding Alt.</dd>
-    <dt><kbd>Alt</kbd> <kbd class="arrow">&uarr;</kbd> <kbd class="arrow">&darr;</kbd></dt><dd>Steps out to the surrounding box, and back in.</dd>
-    <dt><kbd class="arrow">&larr;</kbd> <kbd class="arrow">&rarr;</kbd></dt><dd>Switches the state on the card: Default, Hover, Active, Focused.</dd>
+    <dt data-tool="ruler"><kbd>Shift</kbd> <kbd>R</kbd></dt><dd data-tool="ruler">Rulers on or off. Off clears the guides.</dd>
+    <dt data-tool="ruler">Drag a ruler</dt><dd data-tool="ruler">Pulls out a guide. Click it, then <kbd>Backspace</kbd> removes it.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> + hover</dt><dd data-tool="inspect">Size, spacing, radius and colours of a part.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> + click</dt><dd data-tool="inspect">Fixes a part. Hover another for the distance.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> <kbd>H</kbd></dt><dd data-tool="inspect">Keeps inspecting on without holding Alt.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> <kbd class="arrow">&uarr;</kbd> <kbd class="arrow">&darr;</kbd></dt><dd data-tool="inspect">Steps out to the surrounding box, and back in.</dd>
+    <dt data-tool="inspect"><kbd class="arrow">&larr;</kbd> <kbd class="arrow">&rarr;</kbd></dt><dd data-tool="inspect">Switches the state on the card: Default, Hover, Active, Focused.</dd>
     <dt><kbd>Esc</kbd></dt><dd>Clears what is on screen.</dd>
   </dl>
 
+  <p class="more" id="more" hidden></p>
   <footer id="version"></footer>
   <script src="popup.js"></script>
 </body>

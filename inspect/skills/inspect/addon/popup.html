@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ruler and Inspect</title>
+<style>
+  :root {
+    --ground: #FFFFFF; --ink: #0F172A; --soft: #475569; --line: #E2E8F0; --sunken: #F8FAFC;
+    --blue: #0B6BCB; --track: #94A3B8; --key-ground: #F1F5F9; --key-line: #CBD5E1; --note-ground: #FEF3C7; --note-ink: #78350F; --news-ground: #EFF6FF; --news-line: #BFDBFE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0F172A; --ink: #F8FAFC; --soft: #CBD5E1; --line: #334155; --sunken: #1E293B;
+      --blue: #3B9BF0; --track: #64748B; --key-ground: #1E293B; --key-line: #475569; --note-ground: #422006; --note-ink: #FDE68A; --news-ground: #172554; --news-line: #1E40AF;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    width: 304px; padding: 14px 14px 10px;
+    background: var(--ground); color: var(--ink);
+    font: 13px/1.35 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+  h1 img { width: 18px; height: 18px; }
+  .tool { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .tool b { display: block; font-weight: 600; }
+  .tool span { display: block; margin-top: 1px; font-size: 12px; color: var(--soft); }
+  button.switch {
+    position: relative; width: 34px; height: 20px; padding: 0; border: 0; border-radius: 999px;
+    background: var(--track); cursor: pointer; transition: background-color .12s;
+  }
+  button.switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform .12s;
+  }
+  button.switch[aria-checked="true"] { background: var(--blue); }
+  button.switch[aria-checked="true"]::after { transform: translateX(14px); }
+  button.switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button.switch:disabled { opacity: 0.45; cursor: default; }
+  .note { margin: 0 0 12px; padding: 8px 10px; border-radius: 6px; background: var(--note-ground); color: var(--note-ink); font-size: 12px; }
+  .note[hidden] { display: none; }
+  .news { margin: 0 0 12px; padding: 10px; border-radius: 6px; border: 1px solid var(--news-line); background: var(--news-ground); font-size: 12px; }
+  .news[hidden] { display: none; }
+  .news b { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; }
+  .news p { margin: 0 0 8px; color: var(--soft); }
+  .news .line { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+  .news code { display: block; padding: 6px 8px; border-radius: 4px; background: var(--key-ground); border: 1px solid var(--key-line); color: var(--ink); font: 12px/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+  .news button { height: 28px; padding: 0 10px; border-radius: 4px; border: 1px solid var(--blue); background: var(--blue); color: #FFFFFF; font: 600 12px/1 ui-sans-serif, system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+  .news button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  h2 { margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; font-size: 12px; align-items: baseline; }
+  dt { white-space: nowrap; }
+  dd { margin: 0; color: var(--soft); }
+  kbd {
+    display: inline-block; min-width: 18px; padding: 1px 5px; border: 1px solid var(--key-line); border-radius: 4px;
+    background: var(--key-ground); color: var(--ink); font: 600 11px/1.4 ui-sans-serif, system-ui, "Segoe UI", sans-serif; text-align: center;
+  }
+  kbd.arrow { font-size: 13px; line-height: 1.2; font-family: "Segoe UI Symbol", "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+  .more { margin: 10px 0 0; font-size: 12px; color: var(--soft); }
+  footer { margin-top: 12px; font-size: 11px; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <h1><img src="icon48.png" alt="">Ruler and Inspect</h1>
+  <p class="note" id="note" hidden></p>
+  <div class="news" id="news" hidden>
+    <b>A newer version is out</b>
+    <p>Paste this line into a terminal. The tool then restarts itself; reload your page after.</p>
+    <div class="line"><code id="news-line"></code><button id="news-copy" type="button">Copy</button></div>
+  </div>
+
+  <div class="tool" data-tool="ruler">
+    <div><b>Ruler</b><span>Rulers and guides over the page</span></div>
+    <button class="switch" id="ruler" role="switch" aria-checked="false" aria-label="Show the ruler"></button>
+  </div>
+  <div class="tool" data-tool="inspect">
+    <div><b>Inspect</b><span>Hold Alt and hover a part</span></div>
+    <button class="switch" id="measure" role="switch" aria-checked="false" aria-label="Inspect with Alt"></button>
+  </div>
+
+  <h2>Keys</h2>
+  <dl>
+    <dt data-tool="ruler"><kbd>Shift</kbd> <kbd>R</kbd></dt><dd data-tool="ruler">Rulers on or off. Off clears the guides.</dd>
+    <dt data-tool="ruler">Drag a ruler</dt><dd data-tool="ruler">Pulls out a guide. Click it, then <kbd>Backspace</kbd> removes it.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> + hover</dt><dd data-tool="inspect">Size, spacing, radius and colours of a part.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> + click</dt><dd data-tool="inspect">Fixes a part. Hover another for the distance.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> <kbd>H</kbd></dt><dd data-tool="inspect">Keeps inspecting on without holding Alt.</dd>
+    <dt data-tool="inspect"><kbd>Alt</kbd> <kbd class="arrow">&uarr;</kbd> <kbd class="arrow">&darr;</kbd></dt><dd data-tool="inspect">Steps out to the surrounding box, and back in.</dd>
+    <dt data-tool="inspect"><kbd class="arrow">&larr;</kbd> <kbd class="arrow">&rarr;</kbd></dt><dd data-tool="inspect">Switches the state on the card: Default, Hover, Active, Focused.</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Clears what is on screen.</dd>
+  </dl>
+
+  <p class="more" id="more" hidden></p>
+  <footer id="version"></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

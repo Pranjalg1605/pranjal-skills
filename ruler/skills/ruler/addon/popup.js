@@ -1,5 +1,5 @@
-/* The add-on's small window: the two switches, and the list of keys. It only talks to the tool on the tab in
- * front (ruler.js answers messages marked to: "ruler-tool"). */
+/* The add-on's small window: a switch for each tool whose skill is installed, and the list of keys. It only talks
+ * to the tool on the tab in front (ruler.js answers messages marked to: "ruler-tool"). */
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/;
 const el = (id) => document.getElementById(id);
 const switches = { ruler: el("ruler"), measure: el("measure") };
@@ -10,6 +10,22 @@ const send = (extra) => new Promise((done) => {
   chrome.tabs.sendMessage(tabId, { to: "ruler-tool", ...extra }, (answer) => { void chrome.runtime.lastError; done(answer || null); });
 });
 const say = (text) => { el("note").textContent = text; el("note").hidden = !text; };
+
+/* Only the tools whose skills are installed are shown: features.json in this folder, written by each skill's
+ * setup.cjs. No file (a copy loaded straight from the skill's own folder) means both. */
+let can = { ruler: true, inspect: true };
+const NONE = "No tool is switched on. Install the ruler or the inspect skill, then start Claude Code once.";
+const fit = () => {
+  for (const node of document.querySelectorAll("[data-tool]")) node.hidden = !can[node.dataset.tool];
+  const missing = Object.keys(can).filter((tool) => !can[tool]);
+  el("more").hidden = missing.length !== 1;
+  if (missing.length === 1) el("more").textContent = missing[0] === "ruler" ? "Rulers and guides come with the ruler skill." : "Size, spacing and colours with Alt come with the inspect skill.";
+  if (missing.length === 2) say(NONE);
+};
+const fitted = (async () => {
+  try { const f = await (await fetch("features.json", { cache: "no-store" })).json(); can = { ruler: f.ruler !== false, inspect: f.inspect !== false }; } catch { /* no file: both */ }
+  fit();
+})();
 const show = (state) => {
   const usable = !!state && !state.builtIn;
   for (const [name, button] of Object.entries(switches)) {
@@ -54,6 +70,8 @@ chrome.tabs.query({ active: true, currentWindow: true }, async ([tab]) => {
   tabId = tab ? tab.id : null;
   const state = await send({});
   show(state);
+  await fitted;
+  if (!can.ruler && !can.inspect) return;  // the note already says so
   if (state && state.builtIn) { say("This product carries its own copy of the tool. Use its own Ruler and Measure switches on this page."); return; }
   if (state) { say(""); return; }
   let host = null;
