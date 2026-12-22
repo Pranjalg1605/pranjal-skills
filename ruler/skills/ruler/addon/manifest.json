@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Ruler and Measure (localhost)",
+  "version": "2026.12.22.953",
+  "description": "Rulers and guides with Shift + R; size, spacing, colours and states with Alt. Only on pages served from this computer.",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "Ruler and Measure",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "https://localhost/*",
+        "http://127.0.0.1/*",
+        "https://127.0.0.1/*",
+        "http://*.localhost/*",
+        "https://*.localhost/*"
+      ],
+      "js": [
+        "ruler.js"
+      ],
+      "css": [
+        "ruler.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp1gbcx1L2ptAHCHT8uNt8vYJptN+Ra1RBKD0BqyIrHrpAPHnh8Ua2krv6h9qpTAzHvIQtEh9ygYSIlALoBpPqqM/h04K702TcmJyl5Grt0om+6bcyWVYBhSJU9tMcMe8NbdNiYrCA6/o+HnULUP4fwsxKsJS91nQlLfseJDacgdqfjaCIGo/L7VnHMk0zSgxtSlvkz0J1caqXC0GFFa4p9W+YedRyDQ6Zi880Cv7MixQRlJDVwKg5vgSDD3dK4Im6f9UTRB1LPwErq6LbCktd0L4Ark8fZN7vO+y5M1ASEZtOTiC6IUmsHk4DfrchjwinVTrRLCu45TPMBDUv1dOOQIDAQAB"
+}

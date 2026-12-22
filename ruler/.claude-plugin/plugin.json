@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ruler",
+  "version": "0.1.0",
+  "description": "Rulers and guides (Shift + R) and Alt measuring (size, spacing, radius, colour names, hover and other states) over any product you run locally. Sets up a small browser add-on from a folder on your own computer; works on every localhost page, nothing added to the product.",
+  "author": {
+    "name": "Pranjal Gupta"
+  }
+}

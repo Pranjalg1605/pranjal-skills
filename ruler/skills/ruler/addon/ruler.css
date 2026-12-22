@@ -1,0 +1,484 @@
+/* Ruler and Measure. BUILT FILE: change the source, not this. */
+.mdt-ruler {
+  --rl-size: 20px;
+  --rl-red: #F24822;
+  --rl-red-chip: #C8320B;
+  --rl-blue: #0C8CE9;
+  --rl-blue-chip: #0B6BCB;
+  --rl-ground: rgb(219 234 254 / 0.96);
+  --rl-edge: #93C5FD;
+  --rl-ink: #1D4ED8;
+  --rl-ink-strong: #1E3A8A;
+  --rl-tick: #3B82F6;
+  --rl-faint: rgb(59 130 246 / 0.5);
+  --rl-mark: #DC2626;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  font-family: var(--mdt-font-sans, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.mdt-ruler[data-rl-dark] {
+  --rl-ground: rgb(30 58 138 / 0.96);
+  --rl-edge: #1D4ED8;
+  --rl-ink: #BFDBFE;
+  --rl-ink-strong: #EFF6FF;
+  --rl-tick: #93C5FD;
+  --rl-faint: rgb(147 197 253 / 0.5);
+  --rl-mark: #FB923C;
+}
+.mdt-ruler .rl-measure {
+  z-index: 1;
+}
+.mdt-ruler .rl-guides {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.mdt-ruler .rl-bar {
+  z-index: 3;
+}
+.mdt-ruler .rl-corner {
+  z-index: 4;
+}
+.mdt-ruler .rl-bar {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  background-color: var(--rl-ground);
+  background-repeat: no-repeat;
+}
+.mdt-ruler .rl-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--rl-size);
+  border-bottom: 1px solid var(--rl-edge);
+  cursor: row-resize;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--rl-tick) 0 1px,
+      transparent 1px 100px),
+    repeating-linear-gradient(
+      90deg,
+      var(--rl-tick) 0 1px,
+      transparent 1px 50px),
+    repeating-linear-gradient(
+      90deg,
+      var(--rl-faint) 0 1px,
+      transparent 1px 10px);
+  background-size:
+    100% 100%,
+    100% 8px,
+    100% 4px;
+  background-position: 0 100%;
+}
+.mdt-ruler .rl-left {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--rl-size);
+  border-right: 1px solid var(--rl-edge);
+  cursor: col-resize;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      var(--rl-tick) 0 1px,
+      transparent 1px 100px),
+    repeating-linear-gradient(
+      180deg,
+      var(--rl-tick) 0 1px,
+      transparent 1px 50px),
+    repeating-linear-gradient(
+      180deg,
+      var(--rl-faint) 0 1px,
+      transparent 1px 10px);
+  background-size:
+    100% 100%,
+    8px 100%,
+    4px 100%;
+  background-position: 100% 0;
+}
+.mdt-ruler .rl-corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--rl-size);
+  height: var(--rl-size);
+  pointer-events: auto;
+  cursor: default;
+  background: var(--rl-ground);
+  border-right: 1px solid var(--rl-edge);
+  border-bottom: 1px solid var(--rl-edge);
+}
+.mdt-ruler .rl-num {
+  position: absolute;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--rl-ink);
+  pointer-events: none;
+}
+.mdt-ruler .rl-top .rl-num {
+  top: 2px;
+}
+.mdt-ruler .rl-left .rl-num {
+  left: 2px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.mdt-ruler .rl-mark {
+  position: absolute;
+  background: var(--rl-mark);
+  pointer-events: none;
+}
+.mdt-ruler .rl-top .rl-mark {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.mdt-ruler .rl-left .rl-mark {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.mdt-ruler .rl-mark-val {
+  position: absolute;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--rl-ink-strong);
+  background: var(--rl-ground);
+  pointer-events: none;
+}
+.mdt-ruler .rl-top .rl-mark-val {
+  top: 1px;
+  padding: 1px 3px 1px 2px;
+}
+.mdt-ruler .rl-left .rl-mark-val {
+  left: 1px;
+  padding: 2px 1px 3px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.mdt-ruler .rl-guide {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+.mdt-ruler .rl-guide::before {
+  content: "";
+  position: absolute;
+  background: var(--rl-red);
+}
+.mdt-ruler .rl-guide-y {
+  left: 0;
+  right: 0;
+  height: 9px;
+  margin-top: -4px;
+  cursor: row-resize;
+}
+.mdt-ruler .rl-guide-y::before {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+}
+.mdt-ruler .rl-guide-x {
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  margin-left: -4px;
+  cursor: col-resize;
+}
+.mdt-ruler .rl-guide-x::before {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+}
+.mdt-ruler .rl-guide b {
+  position: absolute;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+  padding: 2px 4px;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--rl-red-chip);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mdt-ruler .rl-guide.rl-picked::before {
+  background: var(--rl-blue);
+}
+.mdt-ruler .rl-guide.rl-picked b {
+  background: var(--rl-blue-chip);
+}
+.mdt-ruler .rl-guide-y.rl-picked::before {
+  height: 2px;
+  top: 3.5px;
+}
+.mdt-ruler .rl-guide-x.rl-picked::before {
+  width: 2px;
+  left: 3.5px;
+}
+.mdt-ruler .rl-guide-y b {
+  left: calc(var(--rl-size) + 4px);
+  top: 7px;
+}
+.mdt-ruler .rl-guide-x b {
+  top: calc(var(--rl-size) + 4px);
+  left: 7px;
+}
+.mdt-ruler .rl-measure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mdt-ruler .rl-box {
+  position: absolute;
+  box-sizing: border-box;
+}
+.mdt-ruler .rl-box-pin {
+  border: 1px solid var(--rl-blue);
+  background: rgb(12 140 233 / 0.16);
+}
+.mdt-ruler .rl-box-hover {
+  border: 1px solid var(--rl-red);
+}
+.mdt-ruler .rl-box-outer {
+  border: 1px dashed var(--rl-red);
+}
+.mdt-ruler .rl-line {
+  position: absolute;
+  background: var(--rl-red);
+}
+.mdt-ruler .rl-dash-h {
+  position: absolute;
+  height: 0;
+  border-top: 1px dashed var(--rl-red);
+}
+.mdt-ruler .rl-dash-v {
+  position: absolute;
+  width: 0;
+  border-left: 1px dashed var(--rl-red);
+}
+.mdt-ruler .rl-chip {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  padding: 3px 5px;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--rl-red-chip);
+  white-space: nowrap;
+}
+.mdt-ruler .rl-chip-size {
+  background: var(--rl-blue-chip);
+}
+.mdt-ruler .rl-held {
+  position: absolute;
+  z-index: 5;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--rl-blue-chip);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.24);
+}
+.mdt-ruler .rl-held[hidden] {
+  display: none;
+}
+.mdt-ruler .rl-card {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  padding: 9px 11px;
+  background: #0F172A;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.mdt-ruler .rl-card-live {
+  pointer-events: auto;
+}
+.mdt-ruler .rl-card-full {
+  min-width: 320px;
+}
+.mdt-ruler .rl-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  max-height: 172px;
+  padding: 18px;
+  margin: -1px -3px 2px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 6px;
+  overflow: hidden;
+  white-space: normal;
+  line-height: normal;
+  font-size: initial;
+  color: initial;
+  background-color: #334155;
+  background-image:
+    conic-gradient(
+      #475569 25%,
+      transparent 0 50%,
+      #475569 0 75%,
+      transparent 0);
+  background-size: 12px 12px;
+}
+.mdt-ruler .rl-stage-frame {
+  flex: none;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);
+}
+.mdt-ruler .rl-stage-note {
+  font-size: 11px;
+  color: #94A3B8;
+  background: #0F172A;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.mdt-ruler .rl-stage-scale {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  color: #E2E8F0;
+  background: rgb(15 23 42 / 0.82);
+}
+.mdt-ruler .rl-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin: 0 -3px 2px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.07);
+}
+.mdt-ruler .rl-tab {
+  flex: 1;
+  text-align: center;
+  padding: 5px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #CBD5E1;
+}
+.mdt-ruler .rl-tab-same {
+  color: #64748B;
+}
+.mdt-ruler .rl-tab-on {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+.mdt-ruler .rl-card-live .rl-tab {
+  cursor: pointer;
+}
+.mdt-ruler .rl-card-live .rl-tab:not(.rl-tab-on):hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.mdt-ruler .rl-hint {
+  font-size: 10.5px;
+  color: #94A3B8;
+  text-align: center;
+}
+.mdt-ruler .rl-k-changed {
+  color: #7DD3FC;
+}
+.mdt-ruler .rl-row {
+  display: grid;
+  grid-template-columns: 52px 12px minmax(0, auto) 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+.mdt-ruler .rl-card-live .rl-row[data-copy] {
+  cursor: copy;
+}
+.mdt-ruler .rl-card-live .rl-row[data-copy]:hover .rl-n {
+  text-decoration: underline;
+}
+.mdt-ruler .rl-k {
+  color: #94A3B8;
+}
+.mdt-ruler .rl-plain {
+  grid-column: 2 / -1;
+  font-weight: 600;
+}
+.mdt-ruler .rl-sw {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+}
+.mdt-ruler .rl-n {
+  font-weight: 600;
+}
+.mdt-ruler .rl-off {
+  color: #FCD34D;
+}
+.mdt-ruler .rl-near {
+  display: inline;
+  margin-left: 6px;
+  font-weight: 500;
+  color: #CBD5E1;
+}
+.mdt-ruler .rl-hex {
+  justify-self: end;
+  padding-left: 10px;
+  font-family: var(--mdt-font-mono, ui-monospace, monospace);
+  color: #E2E8F0;
+}
+.mdt-ruler {
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  text-indent: 0;
+  text-shadow: none;
+  direction: ltr;
+  color: #0F172A;
+}
+.mdt-ruler,
+.mdt-ruler [class^=rl-],
+.mdt-ruler [class^=rl-]::before,
+.mdt-ruler [class^=rl-]::after {
+  box-sizing: border-box;
+}
+.mdt-ruler .rl-guide b,
+.mdt-ruler .rl-chip,
+.mdt-ruler .rl-n,
+.mdt-ruler .rl-plain,
+.mdt-ruler .rl-tab,
+.mdt-ruler .rl-held,
+.mdt-ruler .rl-mark-val {
+  font-style: normal;
+}
