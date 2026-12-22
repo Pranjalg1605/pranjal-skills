@@ -78,20 +78,22 @@ step, and the hex is always exact.
 
 ## Updating by hand
 
-Only if you left auto-update off:
+Only if you left auto-update off. In a terminal, outside Claude Code:
 
 ```
-/plugin marketplace update pranjal-skills
-/plugin update ruler@pranjal-skills
+claude plugin marketplace update pranjal-skills
+claude plugin update ruler@pranjal-skills
 ```
 
 Then restart Claude Code.
 
 ## Removing
 
+In a terminal, outside Claude Code:
+
 ```
-/plugin uninstall ruler@pranjal-skills
-/plugin marketplace remove pranjal-skills
+claude plugin uninstall ruler@pranjal-skills
+claude plugin marketplace remove pranjal-skills
 ```
 
 For `ruler`, also remove the add-on from your browser's add-ons page and delete the `.ruler-tool` folder in your
