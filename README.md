@@ -24,6 +24,10 @@ Open Claude Code and run these, one at a time.
 /plugin install inspect@pranjal-skills
 ```
 
+```
+/plugin install design-pipeline-review@pranjal-skills
+```
+
 **3. Switch on updates**
 
 Type `/plugin`, open the **Marketplaces** tab, choose **pranjal-skills**, and turn **auto-update** on.
@@ -41,6 +45,7 @@ New skills show up after a restart (or after `/reload-plugins`).
 |---|---|---|
 | [ruler](#ruler) | Rulers and guides over any product running on your own computer | `/ruler` |
 | [inspect](#inspect) | Hold Alt over any part for its size, spacing, radius and colours | `/inspect` |
+| [design-pipeline-review](#design-pipeline-review) | Two reviewers that check one feature of a running product against the product's own approved work | `/pipeline-design-review` |
 
 ### ruler
 
@@ -97,6 +102,34 @@ switched on. The browser switches off any add-on loaded from a folder the moment
 in its own tab. Colour names are Tailwind 3.4's; any other colour reads "Off palette, near ..." with the nearest
 step, and the hex is always exact.
 
+### design-pipeline-review
+
+Two reviewers for the review stage of a design pipeline. Each checks **one feature of a running product** against
+that product's **own approved work**, inside one hour, and shows every flag on a screenshot of where it appears.
+They only flag. They never change the product.
+
+| Reviewer | Start it with | What it answers |
+|---|---|---|
+| Design reviewer | `/pipeline-design-review` | Is the feature consistent with approved work, is every state covered, does any flow break? |
+| Data reviewer | `/pipeline-data-review` | Do the feature and its data hold together across the product? |
+
+Asking the design reviewer for a full feature review starts both, and both share one page.
+
+**First use:** the reviewers know nothing about your product. They read a *pack*: a folder of plain files, kept
+beside your product, holding what your product has approved (its modules, a map of its screens and data, its
+approved patterns). Run `/pipeline-design-review` in your product's folder. With no pack yet, it offers to start
+one from the empty files that come with it. Building the pack is the real effort, done once, module by module.
+
+**Needs:** Node.js 18 or newer, your product running on your own computer with its source in a folder, and
+Playwright (or the product's own browser file) for the screenshots.
+
+**Limits:** it cannot see the server side of a product, so data that may come from there is tagged for a developer,
+never judged. A wrong or thin pack gives wrong flags that look confident. This is a first version (0.1.0), tried on
+one product so far.
+
+**More:** [design-pipeline-review/README.md](design-pipeline-review/README.md) has every check, how rulings carry
+into the next review, and what comes in the folder. It is shared under the MIT licence; the file is in its folder.
+
 ## Good to know before you install
 
 - **A skill is instructions plus small programs that run on your computer.** With auto-update on, a new version
@@ -105,6 +138,9 @@ step, and the hex is always exact.
 - **`ruler` and `inspect` each run one small step every time Claude Code starts.** It copies the add-on that came
   with the skill into its folder in your home folder (`.ruler-tool/addon`) when that copy is older, and notes
   which of the two tools you have. It prints nothing and sends nothing.
+- **`design-pipeline-review` runs nothing by itself.** It works only when you start a reviewer. It reads your
+  product's source and its pack, drives a browser on your own computer for the screenshots, and writes only inside
+  the pack's folder. It sends nothing.
 
 ## Updating by hand
 
@@ -114,6 +150,7 @@ Only if you left auto-update off. In a terminal, outside Claude Code:
 claude plugin marketplace update pranjal-skills
 claude plugin update ruler@pranjal-skills
 claude plugin update inspect@pranjal-skills
+claude plugin update design-pipeline-review@pranjal-skills
 ```
 
 Then restart Claude Code.
@@ -125,10 +162,11 @@ In a terminal, outside Claude Code:
 ```
 claude plugin uninstall ruler@pranjal-skills
 claude plugin uninstall inspect@pranjal-skills
+claude plugin uninstall design-pipeline-review@pranjal-skills
 claude plugin marketplace remove pranjal-skills
 ```
 
-After removing both, also remove the add-on from your browser's add-ons page and delete the `.ruler-tool` folder
+After removing both `ruler` and `inspect`, also remove the add-on from your browser's add-ons page and delete the `.ruler-tool` folder
 in your home folder.
 
 ## Adding or changing a skill here

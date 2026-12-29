@@ -17,6 +17,11 @@
       "name": "inspect",
       "source": "./inspect",
       "description": "Hold Alt over any part of a product you run locally for its size, spacing, radius and colours (name + hex) in every state. Sets up a small browser add-on from a folder on your own computer; works on every localhost page, nothing added to the product."
+    },
+    {
+      "name": "design-pipeline-review",
+      "source": "./design-pipeline-review",
+      "description": "Two reviewers for the review stage of a design pipeline: a design reviewer (consistency, states, flow, persona fit, coverage, design-system use) and a data reviewer (the same data across modules, personas, input points, system-made data, data at scale and after it expires). Each checks one feature of a running product against that product's own approved work, inside one hour, and shows every flag on a screenshot."
     }
   ]
 }

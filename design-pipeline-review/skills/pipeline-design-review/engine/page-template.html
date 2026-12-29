@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A design review page. It lists the flags raised by a design reviewer and a data reviewer, each marked on a screenshot of where it appears, beside the standard it is compared against. The reader rules on every flag: fix it, keep it as an exception, make it the new standard, or ask a developer. Calm, plain layout in light and dark.">
+<style>
+/* Layout: one working column. Facts and counts first, then a pinned bar (progress, filters, taking the rulings
+   out), then the flags grouped by reviewer and by check. A flag is one card: the words, the screenshot beside
+   the standard it is compared against, and the ruling last. System fonts only; nothing loads from the network. */
+:root {
+  --bg: #F5F6F8; --surface: #FFFFFF; --sunk: #ECEFF3;
+  --ink: #151A21; --ink-2: #2F3742; --muted: #566070;
+  --line: #DCE1E8; --line-strong: #AEB8C5; --edge: #808C9E; --focus: #1D4ED8;
+  --flag: #B3261E; --flag-solid: #B3261E; --on-flag-solid: #FFFFFF;
+  --soft: #7A5200; --soft-bg: #FFF3D6; --soft-line: #B98A1F;
+  --std: #0A6B5D; --std-bg: #DFF3EE;
+  --done: #17663A; --done-bg: #E0F2E6;
+  --warn-ink: #6A4400; --warn-bg: #FFF3D6; --warn-line: #B98A1F;
+  --tag-ink: #2C2F8A; --tag-bg: #E7E9FB;
+  --scrim: rgba(12, 16, 22, .62);
+  /* the marks sit on screenshots, which do not change with the page's theme, so these stay the same in both */
+  --mark-flag: #D92B20; --mark-flag-fill: #B3261E;
+  --mark-soft: #B26A00; --mark-soft-fill: #7A5200;
+  --mark-std: #0A7A69; --mark-std-fill: #0A6B5D;
+  --mark-ink: #FFFFFF; --mark-halo: rgba(255, 255, 255, .92);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1116; --surface: #161A21; --sunk: #0A0C10;
+  --ink: #EDF0F4; --ink-2: #CDD3DC; --muted: #9BA5B4;
+  --line: #272E38; --line-strong: #46515F; --edge: #66748A; --focus: #9DBBFF;
+  --flag: #FF9F94; --flag-solid: #FF9F94; --on-flag-solid: #2A0B08;
+  --soft: #F0C36A; --soft-bg: #33270D; --soft-line: #8F6E22;
+  --std: #74D6C3; --std-bg: #0F2D28;
+  --done: #82D9A0; --done-bg: #11311E;
+  --warn-ink: #F0C36A; --warn-bg: #33270D; --warn-line: #8F6E22;
+  --tag-ink: #C8CBFF; --tag-bg: #25285C;
+  --scrim: rgba(0, 0, 0, .72);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E1116; --surface: #161A21; --sunk: #0A0C10;
+  --ink: #EDF0F4; --ink-2: #CDD3DC; --muted: #9BA5B4;
+  --line: #272E38; --line-strong: #46515F; --edge: #66748A; --focus: #9DBBFF;
+  --flag: #FF9F94; --flag-solid: #FF9F94; --on-flag-solid: #2A0B08;
+  --soft: #F0C36A; --soft-bg: #33270D; --soft-line: #8F6E22;
+  --std: #74D6C3; --std-bg: #0F2D28;
+  --done: #82D9A0; --done-bg: #11311E;
+  --warn-ink: #F0C36A; --warn-bg: #33270D; --warn-line: #8F6E22;
+  --tag-ink: #C8CBFF; --tag-bg: #25285C;
+  --scrim: rgba(0, 0, 0, .72);
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font); font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -48px; background: var(--ink); color: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 30; }
+.skip:focus { top: 8px; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 40px 24px 96px; display: flex; flex-direction: column; }
+
+/* ---- the top: what was reviewed ---- */
+.eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); }
+h1 { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; margin-top: 4px; overflow-wrap: anywhere; }
+.facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 20px; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.context { margin-top: 20px; max-width: 72ch; color: var(--ink-2); overflow-wrap: anywhere; }
+.context b { font-weight: 600; color: var(--ink); }
+
+/* ---- not reached, and how the review was run: one quiet line that opens ---- */
+.reach { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.reach > summary { cursor: pointer; padding: 12px 16px; font-size: 14px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.reach > summary .count { font-weight: 400; }
+.reach-body { padding: 0 16px 16px; display: grid; gap: 16px; }
+.reach-body h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.reach-body ul { display: grid; gap: 6px; }
+.reach-body li { font-size: 14px; color: var(--ink-2); display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; }
+.reach-body .who { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.group { margin-top: 56px; }
+.group > .group-head h2 { font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.group > .group-head p { font-size: 14.5px; color: var(--ink-2); margin-top: 4px; max-width: 80ch; }
+.group .reviewer { margin-top: 28px; }
+.group .reviewer > h2 { font-size: 18px; }
+/* ---- a reviewer that handed in nothing: the one thing that must not be missed ---- */
+.notices { margin-top: 28px; display: grid; gap: 8px; }
+.notices h2 { font-size: 15px; font-weight: 600; }
+.notice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; border: 1px solid var(--warn-line); border-left-width: 4px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 12px 16px; overflow-wrap: anywhere; }
+.notice-tag { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.notice b { font-weight: 600; }
+
+/* ---- counts ---- */
+.summary { margin-top: 28px; display: grid; grid-template-columns: minmax(150px, .7fr) repeat(3, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.sum { padding: 20px 24px; min-width: 0; }
+.sum + .sum { border-left: 1px solid var(--line); }
+.sum-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.sum-big { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
+.sum-sub { font-size: 13.5px; color: var(--ink-2); margin-top: 8px; }
+.sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 14px; padding: 3px 0; }
+.sum-row span { min-width: 0; overflow-wrap: anywhere; }
+.sum-row b { font-weight: 600; }
+.sum-none { font-size: 14px; color: var(--muted); }
+
+/* ---- the pinned bar ---- */
+.bar { position: sticky; top: 0; z-index: 10; margin-top: 28px; background: var(--bg); border-bottom: 1px solid var(--line-strong); padding: 12px 0; display: grid; gap: 10px; }
+.bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.progress { font-size: 15px; color: var(--ink-2); }
+.progress b { font-weight: 700; color: var(--ink); }
+.progress .needs { color: var(--warn-ink); font-weight: 600; }
+.saved { font-size: 13px; color: var(--muted); }
+.push { margin-left: auto; }
+.field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.field input, .field select { height: 36px; border: 1px solid var(--edge); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 0 10px; font-size: 14px; }
+.field input { width: 150px; }
+.field select { max-width: 220px; }
+.btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--edge); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.seg button { height: 34px; border: 0; background: none; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--edge); }
+.seg button:focus-visible { outline-offset: -3px; }
+.seg button[aria-pressed="true"], .toggle[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.toggle { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--edge); background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
+.toggle[aria-pressed="true"] { border-color: var(--ink); }
+.link { border: 0; background: none; padding: 4px 2px; font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.shown { font-size: 13px; color: var(--muted); }
+
+/* ---- reviewers and checks ---- */
+.reviewer { margin-top: 48px; }
+.reviewer, .check, .extra { scroll-margin-top: 120px; }
+.reviewer > h2, .extra > h2 { font-size: 22px; line-height: 1.3; font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.count { font-size: 14px; font-weight: 400; color: var(--muted); }
+.check { margin-top: 28px; }
+.check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.check-head h3 { font-size: 17px; font-weight: 600; }
+.check-q { font-size: 14px; color: var(--muted); margin-top: 2px; max-width: 80ch; }
+.cards { display: grid; gap: 20px; margin-top: 14px; }
+.quiet { margin-top: 14px; border: 1px dashed var(--line-strong); border-radius: 12px; padding: 24px; color: var(--muted); }
+.quiet .link { margin-left: 6px; }
+
+/* ---- one flag ---- */
+.flag { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--flag-solid); border-radius: 12px; padding: 24px; display: grid; gap: 18px; min-width: 0; scroll-margin-top: 130px; }
+.flag.is-soft { border: 1px dashed var(--soft-line); }
+.flag-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; }
+.num { min-width: 28px; height: 28px; padding: 0 10px; border-radius: 14px; white-space: nowrap; background: var(--flag-solid); color: var(--on-flag-solid); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.is-soft .num { background: transparent; color: var(--soft); border: 1.5px dashed var(--soft-line); }
+.flag-title { font-size: 17px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.flag-sub { font-size: 13px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+.sev { font-weight: 700; color: var(--flag); }
+.is-soft .sev { color: var(--soft); }
+.status { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; border: 1px solid var(--line-strong); color: var(--muted); }
+.status[data-state="ruled"] { background: var(--done-bg); border-color: transparent; color: var(--done); }
+.status[data-state="needs"] { background: var(--warn-bg); border-color: transparent; color: var(--warn-ink); }
+.detail { max-width: 78ch; color: var(--ink-2); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.chip { font-size: 12.5px; line-height: 1.4; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); max-width: 100%; overflow-wrap: anywhere; }
+.chip .k { color: var(--muted); margin-right: 6px; }
+.chip.tag { background: var(--tag-bg); border-color: transparent; color: var(--tag-ink); font-weight: 600; }
+
+/* ---- the screenshot beside its standard ---- */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.compare.single { grid-template-columns: minmax(0, 720px); }
+/* each pane is a head and a body; the two heads share one row, so the two pictures start level however the heads wrap */
+.pane { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
+.pane-head { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.pane-title { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 22px; }
+.pane-head .where { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pane-body { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.kind { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--std-bg); color: var(--std); white-space: nowrap; }
+.kind.design-ready { background: var(--soft-bg); color: var(--soft); }
+.shot { position: relative; display: block; width: 100%; padding: 0; margin: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--sunk); overflow: hidden; }
+.shot.crop { cursor: zoom-in; }
+.shot.crop img { position: absolute; max-width: none; height: auto; display: block; }
+.shot.whole { max-height: 440px; overflow: auto; }
+.whole-in { position: relative; }
+.whole-in img { display: block; width: 100%; height: auto; }
+.mark { position: absolute; pointer-events: none; --mark: var(--mark-flag); --mark-fill: var(--mark-flag-fill); }
+.mark.m-soft { --mark: var(--mark-soft); --mark-fill: var(--mark-soft-fill); }
+.mark.m-std { --mark: var(--mark-std); --mark-fill: var(--mark-std-fill); }
+.mark::before { content: ""; position: absolute; inset: var(--mi, -4px); border: 2px solid var(--mark); border-radius: 5px; box-shadow: 0 0 0 1.5px var(--mark-halo), inset 0 0 0 1.5px var(--mark-halo); }
+.mark.m-soft::before { border-style: dashed; }
+.mark-n { position: absolute; left: var(--ml, -4px); top: var(--mt, -4px); transform: translateY(-100%); min-width: 22px; height: 22px; padding: 0 7px; border-radius: 5px 5px 5px 0; background: var(--mark-fill); color: var(--mark-ink); font: 700 12px/22px var(--font); text-align: center; white-space: nowrap; box-shadow: 0 0 0 1.5px var(--mark-halo); }
+.mark.m-in .mark-n { transform: none; border-radius: 4px 0 5px 0; }
+.mark.m-below .mark-n { top: auto; bottom: var(--mb, -4px); transform: translateY(100%); border-radius: 0 5px 5px 5px; }
+.shot-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13px; color: var(--muted); }
+.shot-note { font-size: 13.5px; color: var(--warn-ink); background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; }
+.no-shot { border: 1px dashed var(--line-strong); border-radius: 8px; padding: 24px 20px; min-height: 132px; display: grid; align-content: center; gap: 4px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.no-shot b { font-weight: 600; color: var(--ink-2); }
+.std-text { border-left: 3px solid var(--std); padding: 2px 0 2px 12px; color: var(--ink); overflow-wrap: anywhere; }
+.std-note { font-size: 13.5px; color: var(--muted); }
+.std-note.unsettled { color: var(--soft); }
+
+.connected h5, .ruling-label { font-size: 13px; font-weight: 600; margin: 0; }
+.connected ul { margin-top: 6px; display: grid; gap: 4px; }
+.connected li { font-size: 14px; color: var(--ink-2); padding-left: 14px; position: relative; overflow-wrap: anywhere; }
+.connected li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+.connected b { font-weight: 600; color: var(--ink); }
+.also { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; max-width: 78ch; }
+.also h5 { font-size: 13px; font-weight: 600; margin: 0; }
+.also p { font-size: 14px; color: var(--ink-2); margin: 6px 0 0; overflow-wrap: anywhere; }
+.also b { font-weight: 600; color: var(--ink); }
+.also .also-lent { font-size: 13px; color: var(--muted); }
+.also .also-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+details.dev summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); width: fit-content; padding: 2px 4px 2px 0; }
+details.dev ul { margin-top: 8px; display: grid; gap: 4px; font: 12.5px/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+details.dev .k { font-family: var(--font); color: var(--muted); margin-right: 8px; }
+
+/* ---- the ruling ---- */
+.ruling { border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 12px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { min-height: 36px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--edge); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+.choice:hover { border-color: var(--ink); }
+.choice[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.effect { font-size: 13.5px; color: var(--muted); }
+.reason { display: grid; gap: 6px; max-width: 720px; }
+.reason label, .newstd label { font-size: 13px; font-weight: 600; }
+.newstd { display: grid; gap: 6px; max-width: 720px; }
+.newstd input { width: 100%; border: 1px solid var(--edge); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 8px 10px; font-size: 14px; line-height: 1.5; font-family: inherit; }
+.newstd .hint { font-size: 13px; color: var(--muted); }
+.reason textarea { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--edge); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 8px 10px; font-size: 14px; line-height: 1.5; }
+.need { font-size: 13px; color: var(--warn-ink); }
+
+/* ---- after the flags ---- */
+.extra { margin-top: 56px; }
+.sec-note { margin-top: 4px; font-size: 14px; color: var(--muted); max-width: 80ch; }
+.parts { margin-top: 14px; display: grid; gap: 12px; }
+.part { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; display: grid; gap: 6px; min-width: 0; }
+.part h3 { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.part p { color: var(--ink-2); max-width: 78ch; overflow-wrap: anywhere; }
+.part .seen { font-size: 13.5px; color: var(--muted); }
+.part .shot { max-width: 420px; margin-top: 6px; }
+.updates { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 24px; }
+.updates li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 12px 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.updates li + li { border-top: 1px solid var(--line); }
+.updates .who { font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 1px; }
+footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---- the whole screenshot, and the rulings to copy ---- */
+dialog { border: 1px solid var(--line-strong); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); max-width: none; max-height: none; }
+dialog::backdrop { background: var(--scrim); }
+.dlg-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; margin-right: auto; }
+#viewer { width: min(1560px, calc(100% - 32px)); height: calc(100% - 32px); }
+#viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.viewer-body { overflow: auto; background: var(--sunk); padding: 28px 16px 16px; }
+.viewer-canvas { position: relative; margin: 0 auto; width: 100%; }
+.viewer-canvas img { display: block; width: 100%; height: auto; max-width: none; }
+#out { width: min(720px, calc(100% - 32px)); }
+.dlg-body { padding: 16px; display: grid; gap: 12px; }
+.dlg-body textarea { width: 100%; min-height: 260px; resize: vertical; border: 1px solid var(--edge); border-radius: 8px; background: var(--sunk); color: var(--ink); padding: 10px 12px; font: 12.5px/1.5 var(--mono); }
+.out-status { font-size: 14px; color: var(--ink-2); }
+
+@media (max-width: 1040px) {
+  .field .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .field select { max-width: 176px; }
+}
+@media (max-width: 960px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sum:nth-child(3) { border-left: 0; }
+  .sum:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 28px 16px 72px; }
+  h1 { font-size: 26px; }
+  .compare { grid-template-columns: minmax(0, 1fr); }
+  .bar { position: static; }
+  .flag { padding: 18px 16px; }
+  .flag-head { grid-template-columns: auto minmax(0, 1fr); }
+  .status { grid-column: 2; justify-self: start; }
+  .push { margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .summary { grid-template-columns: minmax(0, 1fr); }
+  .sum + .sum { border-left: 0; border-top: 1px solid var(--line); }
+  .updates li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#flags">Skip to the flags</a>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Design review</p>
+    <h1 id="feature"></h1>
+    <dl class="facts" id="facts"></dl>
+    <p class="context" id="context" hidden></p>
+  </header>
+
+  <section class="notices" id="notices" aria-label="Unfinished parts of this review" hidden></section>
+
+  <section class="summary" id="summary" aria-label="Counts"></section>
+  <details class="reach" id="reach" hidden></details>
+
+  <div class="bar" role="region" aria-label="Progress, filters and rulings">
+    <div class="bar-row">
+      <span class="progress" id="progress" aria-live="polite"></span>
+      <span class="saved" id="saved" role="status"></span>
+      <label class="field push" for="by">Ruling as <input id="by" type="text" autocomplete="name" placeholder="Your name"></label>
+      <button type="button" class="btn primary" id="copy">Copy rulings</button>
+      <button type="button" class="btn" id="download">Download rulings</button>
+    </div>
+    <div class="bar-row" role="group" aria-label="Filters">
+      <div class="seg" id="f-reviewer" role="group" aria-label="Reviewer"></div>
+      <label class="field" for="f-check"><span class="lbl">Check</span> <select id="f-check"></select></label>
+      <label class="field" for="f-tag"><span class="lbl">Tag</span> <select id="f-tag"></select></label>
+      <label class="field" for="f-designer"><span class="lbl">Designer</span> <select id="f-designer"></select></label>
+      <button type="button" class="toggle" id="f-open" aria-pressed="false">Not yet ruled</button>
+      <button type="button" class="link" id="f-clear" hidden>Clear filters</button>
+      <span class="shown" id="shown" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <main id="flags" tabindex="-1"></main>
+
+  <section class="extra" id="parts" aria-labelledby="parts-h" hidden></section>
+  <section class="extra" id="updates" aria-labelledby="updates-h" hidden></section>
+
+  <footer id="foot"></footer>
+</div>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="dlg-head">
+    <h2 id="viewer-title"></h2>
+    <button type="button" class="btn" id="viewer-size" aria-pressed="false">Actual size</button>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+  <div class="viewer-body" id="viewer-body" tabindex="0" aria-label="The whole screenshot. Scrolls when it is larger than this window.">
+    <div class="viewer-canvas" id="viewer-canvas"></div>
+  </div>
+</dialog>
+
+<dialog id="out" aria-labelledby="out-title">
+  <div class="dlg-head">
+    <h2 id="out-title">Rulings</h2>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+  <div class="dlg-body">
+    <p class="out-status" id="out-status" role="status"></p>
+    <textarea id="out-json" readonly spellcheck="false" aria-label="The rulings, ready to copy"></textarea>
+  </div>
+</dialog>
+
+<script>
+const REVIEW = /*__REVIEW_DATA__*/null/*__END_REVIEW_DATA__*/;
+const PICTURES = /*__REVIEW_PICTURES__*/{}/*__END_REVIEW_PICTURES__*/;
+</script>
+<script>
+(() => {
+'use strict';
+const D = REVIEW;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+if (!D) { $('feature').textContent = 'This page has no review in it yet'; return; }
+
+/* ---------- the words on the page ---------- */
+const REVIEWERS = { design: ['Design reviewer', 'Design'], data: ['Data reviewer', 'Data'] };
+const CHECKS = {
+  'consistency': ['Consistency', 'Does this flow, part or behaviour match the standard for the same job?'],
+  'states': ['States', 'Is every state on the checklist handled?'],
+  'flow': ['Flow', 'Can a person complete the journey without a dead end?'],
+  'persona-fit': ['Persona fit', 'Does each persona see only what exists for it?'],
+  'coverage': ['Coverage', 'Is everything in the given design present, or knowingly dropped?'],
+  'design-system': ['Design system use', 'Are colours, spacing and type taken from the design system, and parts from the library?'],
+  'same-data': ['Same data across modules', 'Does data shared between modules stay in step everywhere it is shown?'],
+  'persona-data': ['Persona', 'Is data shown only to the personas it exists for?'],
+  'input-point': ['Input point', 'Can someone enter or set every piece of data that is shown?'],
+  'system-data': ['Possible system data', 'Does this look made by the system, and can the system supply it?'],
+  'scale-expiry': ['Scale and expiry', 'Does this data still read right when there is a lot of it, and after it ends?'],
+};
+const STATES = { 'first-time': 'First-time user', 'power-user': 'Power user', 'empty': 'Empty', 'loading': 'Loading', 'error': 'Error', 'at-scale': 'Data at scale', 'expired': 'Expired data', 'restricted': 'Restricted access' };
+const KINDS = { 'new-standard': 'New standard', 'approved': 'Approved module', 'design-ready': 'Design-ready module' };
+const RULINGS = [
+  { v: 'fix', label: 'Fix it', effect: 'The feature is changed so this no longer differs.', reason: 'Note (optional)', need: false },
+  { v: 'exception', label: 'Keep as an exception', effect: 'The reason is recorded and this is not flagged again. Nothing else changes.', reason: 'Why this one may differ', need: true },
+  { v: 'new-standard', label: 'Make it the new standard', effect: 'The standard itself changes from today. Modules still doing it the old way go on the catch-up list.', reason: 'Why this is better for all future work', need: true, only: 'consistency' },
+  { v: 'ask-developer', label: 'Ask a developer', effect: 'Stays open until a developer answers.', reason: 'What to ask (optional)', need: false },
+];
+const sentence = (id) => { const w = String(id || '').replace(/[-_]+/g, ' ').trim(); return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
+const checkName = (c) => (CHECKS[c] ? CHECKS[c][0] : sentence(c) || 'Other');
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const longDate = (iso) => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; try { return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(t)); } catch (e) { return String(iso).slice(0, 10); } };
+
+const flagById = new Map(D.flags.map((f) => [f.id, f]));
+const whereOf = (x) => x.screenName || x.moduleName || '';
+
+/* ---------- pictures: each screenshot is turned into one address the page reuses ---------- */
+const urls = {};
+function pictureUrl(id) {
+  if (urls[id]) return urls[id];
+  const data = PICTURES[id];
+  if (!data) return '';
+  try {
+    const comma = data.indexOf(',');
+    const bin = atob(data.slice(comma + 1));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    urls[id] = URL.createObjectURL(new Blob([bytes], { type: data.slice(5, data.indexOf(';')) }));
+  } catch (e) { urls[id] = data; }
+  return urls[id];
+}
+
+/* the part of a box that is really inside the picture; null when the box was not found or lies outside it */
+function usableBox(shot, label) {
+  if (label === null || label === undefined) return null;
+  const b = shot.boxes[label];
+  if (!b || !b.found) return null;
+  const x = Math.max(0, b.x), y = Math.max(0, b.y);
+  const w = Math.min(shot.w, b.x + b.w) - x, h = Math.min(shot.h, b.y + b.h) - y;
+  return w >= 2 && h >= 2 ? { x, y, w, h } : null;
+}
+/* the piece of the screenshot shown on the card: the box with room around it, in a calm shape.
+   The piece is never so large that its text turns unreadable: a box bigger than that is shown from its
+   top-left corner, its outline running off the edge, and the whole screenshot is one click away. */
+function cropFor(shot, box) {
+  const ROOM = 56;
+  let cw = Math.min(Math.max(box.w + ROOM * 2, 600), 880), ch = Math.min(Math.max(box.h + ROOM * 2, 340), 640);
+  if (cw / ch > 2.2) ch = cw / 2.2;
+  if (cw / ch < 1.3) cw = ch * 1.3;
+  cw = Math.min(cw, shot.w); ch = Math.min(ch, shot.h);
+  const cx = Math.max(0, Math.min(box.w + 24 <= cw ? box.x + box.w / 2 - cw / 2 : box.x - ROOM, shot.w - cw));
+  const cy = Math.max(0, Math.min(box.h + 24 <= ch ? box.y + box.h / 2 - ch / 2 : box.y - ROOM, shot.h - ch));
+  const cut = box.x < cx - 1 || box.y < cy - 1 || box.x + box.w > cx + cw + 1 || box.y + box.h > cy + ch + 1;
+  return { cx, cy, cw, ch, cut };
+}
+const pct = (v) => (Math.round(v * 1000) / 1000) + '%';
+function markHtml(box, c, kind, badge) {
+  /* the outline sits just outside the box; on a side where the box ends at the picture's own edge it is drawn
+     just inside, or it would be cut off. The number sits above the box. With no room above it hangs below the box, so
+     it never covers what the box marks; only with no room on either side does it sit inside. */
+  const flush = (a, b) => (Math.abs(a - b) < 6 ? '1px' : '-4px');
+  const sides = [flush(box.y, c.cy), flush(box.x + box.w, c.cx + c.cw), flush(box.y + box.h, c.cy + c.ch), flush(box.x, c.cx)];
+  const TAG = 36; /* the number's height in picture pixels, with a margin for a picture shown smaller than it is */
+  const above = box.y - c.cy >= TAG;
+  const below = !above && (c.cy + c.ch) - (box.y + box.h) >= TAG;
+  const inside = !above && !below;
+  return '<span class="mark m-' + kind + (inside ? ' m-in' : '') + (below ? ' m-below' : '') + '" style="left:' + pct((box.x - c.cx) / c.cw * 100) + ';top:' + pct((box.y - c.cy) / c.ch * 100)
+    + ';width:' + pct(box.w / c.cw * 100) + ';height:' + pct(box.h / c.ch * 100) + ';--mi:' + sides.join(' ') + ';--mt:' + sides[0] + ';--mb:' + sides[2] + ';--ml:' + sides[3]
+    + '"><span class="mark-n">' + esc(badge) + '</span></span>';
+}
+
+/* what one picture slot needs: used by the card and again by the large view */
+const connOf = (f, role) => (String(role).startsWith('conn:') ? f.connected[Number(String(role).slice(5))] || null : null);
+const alsoOf = (f, role) => { const m = /^also:(\d+):(ours|std)$/.exec(String(role)); return m ? { a: (f.also || [])[Number(m[1])] || null, role: m[2] } : null; };
+function slot(f, role) {
+  if (role === 'own') { const sh = f.shotOwn ? D.shots[f.shotOwn] : null; return { shotId: f.shotOwn || null, label: null, shot: sh, kind: 'flag', badge: f.id, where: '', box: null }; }
+  const al = alsoOf(f, role);
+  if (al) return al.a ? slot(Object.assign({}, al.a, { severity: f.severity, connected: [] }), al.role) : { shotId: null, label: null, shot: null, kind: 'flag', badge: '', where: '', box: null };
+  const std = role === 'std';
+  const conn = connOf(f, role);
+  const other = std || !!conn;
+  const shotId = conn ? conn.shot : std ? f.standard && f.standard.shot : f.shot;
+  const label = conn ? conn.box : std ? f.standard && f.standard.box : f.box;
+  const shot = shotId ? D.shots[shotId] : null;
+  return {
+    shotId, label, shot,
+    kind: other ? 'std' : f.severity === 'soft-flag' ? 'soft' : 'flag',
+    badge: conn ? 'Connected' : std ? 'Standard' : f.id,
+    where: conn ? whereOf(conn) || conn.module : std ? whereOf(f.standard) : whereOf(f),
+    box: shot && shot.ok ? usableBox(shot, label) : null,
+  };
+}
+function pictureHtml(f, role) {
+  const s = slot(f, role);
+  if (!s.shotId) {
+    return role !== 'ours' ? '' : '<div class="no-shot"><b>Nothing on screen shows this</b><span>The reviewer found it by reading how the screen is built, so there is no picture to mark.</span></div>';
+  }
+  if (!s.shot || !s.shot.ok) {
+    return '<div class="no-shot"><b>The screenshot is not available</b><span>' + esc((s.shot && s.shot.why) || 'It was not recorded for this run.') + '</span></div>';
+  }
+  const open = 'data-open="' + esc(f.id) + '" data-role="' + role + '"';
+  /* never wider than the picture it sits under */
+  const late = (wide) => (s.shot.stepFailed ? '<p class="shot-note" style="max-width:' + Math.round(wide) + 'px">A step failed before this picture was taken, so it may not show the right moment.</p>' : '');
+  const name = (role === 'std' ? 'the standard' : role !== 'ours' ? 'the connected place' : 'flag ' + f.id) + (s.where ? ', ' + s.where : '');
+  if (s.box) {
+    const c = cropFor(s.shot, s.box);
+    return '<button type="button" class="shot crop" ' + open + ' style="aspect-ratio:' + c.cw + ' / ' + c.ch + ';max-width:' + Math.round(c.cw) + 'px" aria-label="See the whole screenshot for ' + esc(name) + '">'
+      + '<img alt="" loading="lazy" decoding="async" src="' + pictureUrl(s.shotId) + '" style="width:' + pct(s.shot.w / c.cw * 100) + ';left:' + pct(-c.cx / c.cw * 100) + ';top:' + pct(-c.cy / c.ch * 100) + '">'
+      + markHtml(s.box, c, s.kind, s.badge) + '</button>'
+      + late(c.cw) + '<p class="shot-foot">' + (c.cut ? '<span>The marked area is larger than this picture.</span>' : '') + '<button type="button" class="link" ' + open + '>See the whole screenshot</button></p>';
+  }
+  const note = s.label === null || s.label === undefined ? ''
+    : '<p class="shot-note">The marked part could not be found on this screen, so the whole screenshot is shown without a box.</p>';
+  return '<div class="shot whole" style="max-width:' + s.shot.w + 'px" tabindex="0" role="group" aria-label="Whole screenshot for ' + esc(name) + '"><div class="whole-in"><img alt="Screenshot: ' + esc(s.where || name) + '" width="' + s.shot.w + '" height="' + s.shot.h + '" loading="lazy" decoding="async" src="' + pictureUrl(s.shotId) + '"></div></div>'
+    + note + late(s.shot.w) + '<p class="shot-foot"><button type="button" class="link" ' + open + '>See it larger</button></p>';
+}
+
+/* ---------- the top ---------- */
+$('feature').textContent = D.feature;
+const facts = [
+  ['Date', longDate(D.date) || 'Not recorded'],
+  ['Asked by', D.requestedBy || 'Not recorded'],
+  ['Time taken', D.minutes ? plural(D.minutes.minutes, 'minute', 'minutes') : 'Not recorded'],
+];
+if (D.modules.length) facts.push(['Covers', D.modules.join(', ')]);
+$('facts').innerHTML = facts.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('');
+if (D.context) { $('context').hidden = false; $('context').innerHTML = '<b>Context.</b> ' + esc(D.context); }
+
+const notices = [];
+['design', 'data'].forEach((r) => {
+  const info = D.reviewers[r];
+  if (info && !info.handedIn) notices.push([REVIEWERS[r][0], info.unreadable ? 'Its findings could not be read, so none of its flags are on this page.' : 'It handed in nothing, so none of its flags are on this page.']);
+});
+if (notices.length) {
+  $('notices').hidden = false;
+  $('notices').innerHTML = '<h2>' + plural(notices.length, 'reviewer is', 'reviewers are') + ' missing from this page</h2>'
+    + notices.map(([who, text]) => '<div class="notice"><span class="notice-tag">Missing</span><p><b>' + esc(who) + '.</b> ' + esc(text) + '</p></div>').join('');
+}
+const whoShort = (r) => (REVIEWERS[r] ? REVIEWERS[r][1] : sentence(r));
+const reachList = (title, items, key) => (!items.length ? '' : '<div><h3>' + title + '</h3><ul>'
+  + items.map((u) => '<li><span class="who">' + esc(whoShort(u.reviewer)) + '</span><span>' + esc(u[key]) + '</span></li>').join('') + '</ul></div>');
+const runNotes = D.notes || [];
+if (D.unfinished.length || runNotes.length) {
+  $('reach').hidden = false;
+  $('reach').innerHTML = '<summary>'
+    + (D.unfinished.length ? plural(D.unfinished.length, 'part was', 'parts were') + ' not reached' : 'How this review was run')
+    + '<span class="count">' + (D.unfinished.length ? 'A flag may be missing there. Open to see where.' : 'What was assumed along the way.') + '</span></summary>'
+    + '<div class="reach-body">' + reachList('Not reached', D.unfinished, 'section') + reachList('How this review was run', runNotes, 'text') + '</div>';
+}
+
+const C = D.counts;
+const rows = (pairs) => pairs.length ? pairs.map(([k, n]) => '<div class="sum-row"><span>' + esc(k) + '</span><b>' + n + '</b></div>').join('') : '<p class="sum-none">None</p>';
+const checkOrder = Object.keys(CHECKS);
+const byCheck = Object.entries(C.byCheck).sort((a, b) => (checkOrder.indexOf(a[0]) + 100) % 100 - (checkOrder.indexOf(b[0]) + 100) % 100);
+$('summary').innerHTML =
+  '<div class="sum"><p class="sum-label">Flags</p><p class="sum-big">' + C.flags + '</p>'
+    + (C.alreadyThere ? '<div style="margin-top:12px">' + rows([['From this change', C.fromThisChange], ['Already there before', C.alreadyThere]]) + '</div>' : '')
+    + '<p class="sum-sub">' + (C.softFlags ? plural(C.softFlags, 'is a soft flag', 'are soft flags') : 'No soft flags')
+      + (C.seenByBoth ? '. ' + plural(C.seenByBoth, 'gap was', 'gaps were') + ' seen by both reviewers and shown once' : '') + '</p></div>'
+  + '<div class="sum"><p class="sum-label">By reviewer</p>' + rows(C.seenBy ? [['Design', C.seenBy.design], ['Data', C.seenBy.data]].concat(C.seenBy.both ? [['Both reviewers', C.seenBy.both]] : []) : [['Design', C.byReviewer.design], ['Data', C.byReviewer.data]]) + '</div>'
+  + '<div class="sum"><p class="sum-label">By check</p>' + rows(byCheck.map(([k, n]) => [checkName(k), n])) + '</div>'
+  + '<div class="sum"><p class="sum-label">By tag</p>' + rows(Object.entries(C.byTag)) + '</div>';
+
+/* ---------- the flags ---------- */
+function chip(k, v, cls) { return '<li class="chip' + (cls ? ' ' + cls : '') + '">' + (k ? '<span class="k">' + esc(k) + '</span>' : '') + esc(v) + '</li>'; }
+function cardHtml(f) {
+  const soft = f.severity === 'soft-flag';
+  const s = f.standard;
+  const chips = f.tags.map((t) => chip('', t, 'tag'))
+    .concat([chip('Designer', f.designer || 'Not assigned')])
+    .concat(f.persona ? [chip('Persona', f.personaLabel || f.persona)] : [])
+    .concat(f.state ? [chip('State', STATES[f.state] || sentence(f.state))] : [])
+    .concat(f.theme ? [chip('Theme', sentence(f.theme))] : []);
+  const head = (title, extra, where) => '<div class="pane-head"><p class="pane-title">' + title + extra + '</p>' + (where ? '<p class="where">' + esc(where) + '</p>' : '') + '</div>';
+  const ours = '<div class="pane">' + head('Where it appears', '', whereOf(f)) + '<div class="pane-body">' + pictureHtml(f, 'ours') + '</div></div>';
+  const theirs = !s ? '' : '<div class="pane">'
+    + head('The standard it is compared against', s.kind ? '<span class="kind ' + esc(s.kind) + '">' + esc(KINDS[s.kind]) + '</span>' : '', whereOf(s))
+    + '<div class="pane-body">' + pictureHtml(f, 'std')
+    + (s.text ? '<p class="std-text">' + esc(s.text) + '</p>' : '')
+    + (s.kind === 'design-ready' ? '<p class="std-note unsettled">This module is not approved yet, so neither way is the standard. Choose one.</p>' : '')
+    + (s.kind === 'new-standard' ? '<p class="std-note">A designer ruled this the new standard. It comes before the approved modules.</p>' : '')
+    + '</div></div>';
+  const connAt = s ? -1 : f.connected.findIndex((c) => c.shot);
+  const beside = connAt < 0 ? '' : '<div class="pane">'
+    + head('A connected place', '', whereOf(f.connected[connAt]) || f.connected[connAt].module)
+    + '<div class="pane-body">' + pictureHtml(f, 'conn:' + connAt)
+    + (f.connected[connAt].note ? '<p class="std-text">' + esc(f.connected[connAt].note) + '</p>' : '')
+    + '</div></div>';
+  const connected = !f.connected.length ? '' : '<div class="connected"><h5>Connected places</h5><ul>'
+    + f.connected.map((c, i) => '<li><b>' + esc(whereOf(c) || c.module) + '</b>' + (c.note ? ' \u2013 ' + esc(c.note) : '')
+      + (c.shot && D.shots[c.shot] && D.shots[c.shot].ok ? ' <button type="button" class="link" data-open="' + esc(f.id) + '" data-role="conn:' + i + '">See its screenshot</button>' : '') + '</li>').join('') + '</ul></div>';
+  const shown = (id) => !!(id && D.shots[id] && D.shots[id].ok);
+  const alsoLinks = (a, i) => {
+    const links = [];
+    if (shown(a.shot) && a.shot !== f.shot) links.push('<button type="button" class="link" data-open="' + esc(f.id) + '" data-role="also:' + i + ':ours">See its screenshot</button>');
+    if (a.standard && shown(a.standard.shot) && !(f.standard && f.standard.shot === a.standard.shot)) links.push('<button type="button" class="link" data-open="' + esc(f.id) + '" data-role="also:' + i + ':std">See the standard it used</button>');
+    const lent = [f.shotFrom === a.id ? 'the picture' : '', f.standardFrom === a.id ? 'the standard' : ''].filter(Boolean);
+    if (f.shotFrom === a.id && shown(f.shotOwn)) links.push('<button type="button" class="link" data-open="' + esc(f.id) + '" data-role="own">See ' + esc(f.id) + '\u2019s own screenshot</button>');
+    return (lent.length ? '<p class="also-lent">' + sentence(lent.join(' and ')) + ' below ' + (lent.length > 1 ? 'are' : 'is') + ' from ' + esc(a.id) + '.</p>' : '')
+      + (links.length ? '<p class="also-links">' + links.join(' ') + '</p>' : '');
+  };
+  const also = !(f.also && f.also.length) ? '' : f.also.map((a, i) => '<div class="also"><h5>The ' + esc(a.reviewer) + ' reviewer saw the same gap, as ' + esc(checkName(a.check)) + '</h5>'
+    + '<p><b>' + esc(a.id) + '</b> \u00B7 ' + esc(a.title) + '</p>' + (a.detail ? '<p>' + esc(a.detail) + '</p>' : '') + alsoLinks(a, i) + '</div>').join('');
+  const dev = [['Flag', f.id]]
+    .concat((f.also || []).map((a) => ['Same gap as', a.id + ' (' + checkName(a.check) + ')' + a.source.map((x) => ', ' + x.file + (x.line ? ':' + x.line : '')).join('')]))
+    .concat(f.source.map((x) => [x.side === 'given' ? 'Source (the given design)' : 'Source', x.file + (x.line ? ':' + x.line : '')]))
+    .concat(f.module ? [['Module', f.module]] : [], f.screen ? [['Screen', f.screen]] : [])
+    .concat(s && s.patternId ? [['Pattern', s.patternId]] : [], s && s.screen ? [['Standard screen', s.screen]] : [])
+    .concat(f.shot ? [['Screenshot' + (f.shotFrom ? ' (from ' + f.shotFrom + ')' : ''), f.shot + (f.box ? ', box ' + f.box : '') + (D.shots[f.shot] && D.shots[f.shot].url ? ', ' + D.shots[f.shot].url : '')]] : [])
+    .concat(f.shot && D.shots[f.shot] && D.shots[f.shot].stepFailed ? [['Step that failed', D.shots[f.shot].stepFailed]] : []);
+  const options = RULINGS.filter((r) => !r.only || r.only === f.check);
+  const rid = 'reason-' + esc(f.id);
+  const bid = 'newstd-' + esc(f.id);
+  return '<article class="flag ' + (soft ? 'is-soft' : 'is-flag') + '" data-id="' + esc(f.id) + '" data-by="' + esc(f.reviewer) + '" id="flag-' + esc(f.id) + '">'
+    + '<div class="flag-head"><span class="num" aria-hidden="true">' + esc(f.id) + '</span>'
+    + '<div><h4 class="flag-title">' + esc(f.title || 'Untitled flag') + '</h4>'
+    + '<p class="flag-sub"><span class="sev">' + (soft ? 'Soft flag' : 'Flag') + '</span> \u00B7 ' + esc(checkName(f.check)) + (soft ? ' \u00B7 Two unapproved ways of doing one job. Choose one.' : '') + '</p></div>'
+    + '<span class="status" data-state="open">Not yet ruled</span></div>'
+    + (f.detail ? '<p class="detail">' + esc(f.detail) + '</p>' : '')
+    + also
+    + '<ul class="chips" aria-label="Tags and details">' + chips.join('') + '</ul>'
+    + '<div class="compare' + (theirs || beside ? '' : ' single') + '">' + ours + theirs + beside + '</div>'
+    + connected
+    + '<details class="dev"><summary>For a developer</summary><ul>' + dev.map(([k, v]) => '<li><span class="k">' + esc(k) + '</span>' + esc(v) + '</li>').join('') + '</ul></details>'
+    + '<div class="ruling" role="group" aria-label="Your ruling on flag ' + esc(f.id) + '"><p class="ruling-label">Your ruling</p>'
+    + '<div class="choices">' + options.map((o) => '<button type="button" class="choice" data-ruling="' + o.v + '" aria-pressed="false">' + o.label + '</button>').join('') + '</div>'
+    + '<p class="effect" hidden></p>'
+    + '<div class="reason" hidden><label for="' + rid + '"></label><textarea id="' + rid + '" rows="2"></textarea>'
+    + '<p class="need" hidden>Write the reason to finish this ruling. Until then it is left out of the rulings you copy or download.</p></div>'
+    + '<div class="newstd" hidden><label for="' + bid + '">The new standard, in one sentence</label><input type="text" id="' + bid + '" maxlength="240">'
+    + '<p class="hint">This sentence is what every later review compares against. Left empty, the title of this flag is used.</p></div>'
+    + '</div></article>';
+}
+
+function flagsHtml() {
+  if (!D.flags.length) return '<p class="quiet">No flags were raised in this review.</p>';
+  const anyOld = D.flags.some((f) => f.alreadyThere);
+  const groups = !anyOld ? [{ key: 'all', flags: D.flags }]
+    : [{ key: 'change', title: 'Raised by this change', sub: 'What the reworked design does differently from the design that was given, and where that breaks a standard.', flags: D.flags.filter((f) => !f.alreadyThere) },
+       { key: 'before', title: 'Already there before this change', sub: 'The same was true of the design that was given. The change did not cause these, and they are still worth a ruling.', flags: D.flags.filter((f) => f.alreadyThere) }];
+  return groups.map((g) => {
+    const inner = byReviewer(g.flags, g.key !== 'all');
+    if (g.key === 'all') return inner;
+    return '<section class="group" data-group="' + g.key + '"><div class="group-head"><h2>' + g.title + '<span class="count">' + plural(g.flags.length, 'flag', 'flags') + '</span></h2><p>' + g.sub + '</p></div>' + inner + '</section>';
+  }).join('') + '<p class="quiet" id="none" hidden>No flag matches these filters.<button type="button" class="link" data-clear>Clear filters</button></p>';
+}
+function byReviewer(list, skipEmpty) {
+  return ['design', 'data'].map((r) => {
+    const mine = list.filter((f) => (f.section || f.reviewer) === r);
+    if (skipEmpty && !mine.length) return '';
+    const info = D.reviewers[r] || {};
+    const soft = mine.filter((f) => f.severity === 'soft-flag').length;
+    const head = '<h2>' + REVIEWERS[r][0] + '<span class="count">' + plural(mine.length, 'flag', 'flags') + (soft ? ', ' + soft + ' of them soft' : '') + '</span></h2>';
+    if (!mine.length) return '<section class="reviewer" data-reviewer="' + r + '">' + head + '<p class="quiet">' + (info.handedIn ? 'No flags from this reviewer.' : 'This reviewer handed in nothing.') + '</p></section>';
+    return '<section class="reviewer" data-reviewer="' + r + '">' + head + '<div class="cards">' + mine.map(cardHtml).join('') + '</div></section>';
+  }).join('');
+}
+$('flags').innerHTML = flagsHtml();
+const cards = new Map();
+document.querySelectorAll('article.flag').forEach((el) => cards.set(el.dataset.id, el));
+
+/* ---------- after the flags ---------- */
+if (D.newParts.length) {
+  $('parts').hidden = false;
+  $('parts').innerHTML = '<h2 id="parts-h">New parts<span class="count">' + D.newParts.length + '</span></h2>'
+    + '<p class="sec-note">Reusable parts the library does not have yet. These are not flags and need no ruling: they go on the parts-to-build list.</p>'
+    + '<ul class="parts">' + D.newParts.map((p, i) => {
+      const shot = p.shot && D.shots[p.shot] && D.shots[p.shot].ok;
+      return '<li class="part"><h3>' + esc(p.name) + '</h3>' + (p.what ? '<p>' + esc(p.what) + '</p>' : '')
+        + (p.seenInNames.length ? '<p class="seen">Seen in: ' + esc(p.seenInNames.join(', ')) + '</p>' : '')
+        + (shot ? '<button type="button" class="shot crop" data-open-part="' + i + '" style="aspect-ratio:' + D.shots[p.shot].w + ' / ' + D.shots[p.shot].h + '" aria-label="See the screenshot for ' + esc(p.name) + '"><img alt="" loading="lazy" decoding="async" src="' + pictureUrl(p.shot) + '" style="width:100%;left:0;top:0"></button>' : '')
+        + '</li>';
+    }).join('') + '</ul>';
+}
+if (D.mapUpdates.length) {
+  $('updates').hidden = false;
+  $('updates').innerHTML = '<h2 id="updates-h">Map updates<span class="count">' + D.mapUpdates.length + '</span></h2>'
+    + '<p class="sec-note">What the product map should gain or lose once this feature is in.</p>'
+    + '<ul class="updates">' + D.mapUpdates.map((u) => '<li><span class="who">' + esc(REVIEWERS[u.reviewer] ? REVIEWERS[u.reviewer][1] : sentence(u.reviewer)) + '</span><span>' + esc(u.text) + '</span></li>').join('') + '</ul>';
+}
+$('foot').textContent = 'Run ' + D.runId + (longDate(D.built) ? ' \u00B7 page built ' + longDate(D.built) : '')
+  + (D.openProblems ? ' \u00B7 For a developer: the findings had ' + plural(D.openProblems, 'open problem', 'open problems') + ' when this page was built.' : '');
+
+/* ---------- rulings: kept in this browser, and with the page where the page can save ---------- */
+const KEY = 'design-review.rulings.' + D.runId;
+const state = { rulings: {}, by: D.requestedBy || '', filters: { reviewer: 'all', check: 'all', tag: 'all', designer: 'all', open: false }, localOk: true, hosted: false, db: null, canWrite: true, saving: 0, saveFailed: false };
+const ruleOf = (v) => RULINGS.find((r) => r.v === v) || null;
+const isComplete = (r) => { const def = r && ruleOf(r.ruling); return !!def && (!def.need || String(r.reason || '').trim().length > 0); };
+
+try {
+  const kept = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (kept && typeof kept === 'object') {
+    if (typeof kept.by === 'string' && kept.by) state.by = kept.by;
+    Object.entries(kept.rulings || {}).forEach(([id, r]) => {
+      if (flagById.has(id) && r && typeof r === 'object') state.rulings[id] = { ruling: ruleOf(r.ruling) ? r.ruling : '', reason: String(r.reason || ''), behaviour: String(r.behaviour || ''), date: r.date || today() };
+    });
+  }
+} catch (e) { state.localOk = false; }
+
+function keepLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, by: state.by, rulings: state.rulings })); state.localOk = true; } catch (e) { state.localOk = false; }
+}
+function savedLine(extra) {
+  const line = extra ? extra
+    : state.db && state.canWrite ? (state.saving ? 'Saving\u2026' : state.saveFailed ? 'The last ruling could not be saved with the page. It is kept in this browser.' : 'Rulings are saved with this page')
+    : state.localOk ? (state.hosted ? 'Rulings are kept in this browser only. Copy them to hand them over.' : 'Rulings are kept in this browser')
+    : 'This browser cannot keep rulings. Copy them before you close the page.';
+  $('saved').textContent = line;
+}
+const docId = (id) => (D.runId + '__' + id).replace(/[^A-Za-z0-9._-]/g, '_');
+async function keepWithPage(id) {
+  if (!state.db || !state.canWrite) return;
+  const r = state.rulings[id] || {};
+  const f = flagById.get(id) || {};
+  state.saving++; savedLine();
+  try {
+    await state.db.collection('rulings').doc(docId(id)).set({ runId: D.runId, flagId: id, ruling: r.ruling || '', reason: r.reason || '', behaviour: r.behaviour || '', by: state.by, date: r.date || today(), title: f.title || '', module: f.module || '', check: f.check || '' });
+    state.saveFailed = false;
+  } catch (e) {
+    state.saveFailed = true;
+    if (e && e.code === 'invalid_argument') state.canWrite = false;
+  }
+  state.saving--; savedLine();
+}
+
+function syncCard(id) {
+  const el = cards.get(id);
+  if (!el) return;
+  const r = state.rulings[id] || {};
+  const def = ruleOf(r.ruling);
+  const done = isComplete(r);
+  el.querySelectorAll('.choice').forEach((b) => b.setAttribute('aria-pressed', String(!!def && b.dataset.ruling === def.v)));
+  const status = el.querySelector('.status');
+  status.dataset.state = !def ? 'open' : done ? 'ruled' : 'needs';
+  status.textContent = !def ? 'Not yet ruled' : done ? 'Ruled: ' + def.label : 'Needs a reason';
+  const effect = el.querySelector('.effect'), reason = el.querySelector('.reason'), field = reason.querySelector('textarea');
+  effect.hidden = reason.hidden = !def;
+  if (!def) { syncNewStandard(el, r, def); return; }
+  effect.textContent = def.effect;
+  reason.querySelector('label').textContent = def.reason;
+  field.required = def.need;
+  if (document.activeElement !== field && field.value !== (r.reason || '')) field.value = r.reason || '';
+  reason.querySelector('.need').hidden = done;
+  syncNewStandard(el, r, def);
+}
+function syncNewStandard(el, r, def) {
+  const box = el.querySelector('.newstd'); if (!box) return;
+  const on = !!def && def.v === 'new-standard';
+  box.hidden = !on;
+  const input = box.querySelector('input');
+  if (on && document.activeElement !== input && input.value !== (r.behaviour || '')) input.value = r.behaviour || '';
+}
+function syncProgress() {
+  const all = D.flags.length;
+  const done = D.flags.filter((f) => isComplete(state.rulings[f.id])).length;
+  const needs = D.flags.filter((f) => { const r = state.rulings[f.id]; return r && ruleOf(r.ruling) && !isComplete(r); }).length;
+  $('progress').innerHTML = '<b>' + done + '</b> of <b>' + all + '</b> ruled' + (needs ? ' <span class="needs">\u00B7 ' + plural(needs, 'needs', 'need') + ' a reason</span>' : '');
+}
+function setRuling(id, value) {
+  const cur = state.rulings[id] || {};
+  const next = cur.ruling === value ? '' : value;
+  if (!next && !String(cur.reason || '').trim() && !String(cur.behaviour || '').trim()) delete state.rulings[id];
+  else state.rulings[id] = { ruling: next, reason: cur.reason || '', behaviour: cur.behaviour || '', date: today() };
+  keepLocal(); keepWithPage(id); syncCard(id); syncProgress(); savedLine();
+  const def = ruleOf(next);
+  if (def && def.need && !String(cur.reason || '').trim()) { const field = cards.get(id).querySelector('textarea'); if (field) field.focus(); }
+}
+
+/* ---------- filters ---------- */
+const F = state.filters;
+function fillFilters() {
+  $('f-reviewer').innerHTML = [['all', 'All'], ['design', 'Design'], ['data', 'Data']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (F.reviewer === v) + '">' + l + '</button>').join('');
+  const option = (v, l) => '<option value="' + esc(v) + '">' + esc(l) + '</option>';
+  $('f-check').innerHTML = option('all', 'All checks') + byCheck.map(([k, n]) => option(k, checkName(k) + ' (' + n + ')')).join('');
+  const untagged = D.flags.filter((f) => !f.tags.length).length;
+  $('f-tag').innerHTML = option('all', 'All tags') + Object.entries(C.byTag).map(([k, n]) => option('tag:' + k, k + ' (' + n + ')')).join('') + (untagged ? option('none', 'No tag (' + untagged + ')') : '');
+  $('f-designer').innerHTML = option('all', 'All designers') + Object.entries(C.byDesigner).map(([k, n]) => option(k === '(not assigned)' ? 'none' : 'name:' + k, (k === '(not assigned)' ? 'Not assigned' : k) + ' (' + n + ')')).join('');
+}
+function matches(f) {
+  return (F.reviewer === 'all' || f.reviewer === F.reviewer || (f.also || []).some((a) => a.reviewer === F.reviewer))
+    && (F.check === 'all' || f.check === F.check)
+    && (F.tag === 'all' || (F.tag === 'none' ? !f.tags.length : f.tags.includes(F.tag.slice(4))))
+    && (F.designer === 'all' || (F.designer === 'none' ? !f.designer : f.designer === F.designer.slice(5)))
+    && (!F.open || !isComplete(state.rulings[f.id]));
+}
+function applyFilters() {
+  let shown = 0;
+  D.flags.forEach((f) => { const ok = matches(f); if (ok) shown++; const el = cards.get(f.id); if (el) el.hidden = !ok; });
+  document.querySelectorAll('.reviewer').forEach((s) => { const has = s.querySelector('.flag'); s.hidden = has ? !s.querySelector('.flag:not([hidden])') : F.reviewer !== 'all' && F.reviewer !== s.dataset.reviewer; });
+  const filtered = F.reviewer !== 'all' || F.check !== 'all' || F.tag !== 'all' || F.designer !== 'all' || F.open;
+  $('f-clear').hidden = !filtered;
+  $('shown').textContent = filtered ? 'Showing ' + shown + ' of ' + D.flags.length : '';
+  document.querySelectorAll('.group').forEach((s) => { s.hidden = !s.querySelector('.flag:not([hidden])'); });
+  const none = $('none'); if (none) none.hidden = shown > 0 || !D.flags.length;
+  $('f-reviewer').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === F.reviewer)));
+  $('f-open').setAttribute('aria-pressed', String(F.open));
+  $('f-check').value = F.check; $('f-tag').value = F.tag; $('f-designer').value = F.designer;
+}
+function clearFilters() { F.reviewer = F.check = F.tag = F.designer = 'all'; F.open = false; applyFilters(); }
+$('f-reviewer').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; F.reviewer = b.dataset.v; applyFilters(); });
+$('f-check').addEventListener('change', (e) => { F.check = e.target.value; applyFilters(); });
+$('f-tag').addEventListener('change', (e) => { F.tag = e.target.value; applyFilters(); });
+$('f-designer').addEventListener('change', (e) => { F.designer = e.target.value; applyFilters(); });
+$('f-open').addEventListener('click', () => { F.open = !F.open; applyFilters(); });
+$('f-clear').addEventListener('click', clearFilters);
+
+/* ---------- the whole screenshot ---------- */
+const viewer = $('viewer');
+let viewing = null;
+function showDialog(d) { if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+function hideDialog(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+function sizeViewer(actual) {
+  const canvas = $('viewer-canvas');
+  canvas.style.width = actual ? viewing.shot.w + 'px' : '100%';
+  canvas.style.maxWidth = actual ? 'none' : viewing.shot.w + 'px';
+  $('viewer-size').setAttribute('aria-pressed', String(actual));
+  $('viewer-size').textContent = actual ? 'Fit to window' : 'Actual size';
+  const body = $('viewer-body');
+  if (viewing.box) {
+    const scale = canvas.clientWidth / viewing.shot.w;
+    const b = viewing.box;
+    const along = (start, size, room) => (size * scale > room - 96 ? start * scale - 48 : (start + size / 2) * scale - room / 2);
+    body.scrollTo(Math.max(0, along(b.x, b.w, body.clientWidth) + canvas.offsetLeft), Math.max(0, along(b.y, b.h, body.clientHeight) + canvas.offsetTop));
+  } else body.scrollTo(0, 0);
+}
+function openViewer(title, s) {
+  if (!s.shot || !s.shot.ok) return;
+  viewing = s;
+  $('viewer-title').textContent = title;
+  $('viewer-canvas').innerHTML = '<img alt="Screenshot: ' + esc(s.where || title) + '" src="' + pictureUrl(s.shotId) + '">'
+    + (s.box ? markHtml(s.box, { cx: 0, cy: 0, cw: s.shot.w, ch: s.shot.h }, s.kind, s.badge) : '');
+  showDialog(viewer);
+  sizeViewer(false);
+}
+$('viewer-size').addEventListener('click', () => { if (viewing) sizeViewer($('viewer-size').getAttribute('aria-pressed') !== 'true'); });
+document.querySelectorAll('dialog').forEach((d) => {
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) hideDialog(d); });
+});
+
+/* ---------- clicks and typing on the cards ---------- */
+document.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open]');
+  if (open) {
+    const f = flagById.get(open.dataset.open);
+    if (f) {
+      const role = open.dataset.role, conn = connOf(f, role), al = alsoOf(f, role);
+      if (role === 'own') { openViewer('Flag ' + f.id + ': its own screenshot', slot(f, role)); return; }
+      if (al) { if (al.a) openViewer(al.role === 'std' ? 'The standard ' + al.a.id + ' used' + (al.a.standard && whereOf(al.a.standard) ? ': ' + whereOf(al.a.standard) : '') : 'Flag ' + al.a.id + ': ' + al.a.title, slot(f, role)); return; }
+      openViewer(conn ? 'A connected place: ' + (whereOf(conn) || conn.module) : role === 'std' ? 'The standard' + (whereOf(f.standard) ? ': ' + whereOf(f.standard) : '') : 'Flag ' + f.id + ': ' + f.title, slot(f, role));
+    }
+    return;
+  }
+  const part = e.target.closest('[data-open-part]');
+  if (part) {
+    const p = D.newParts[Number(part.dataset.openPart)];
+    if (p) openViewer('New part: ' + p.name, { shotId: p.shot, shot: D.shots[p.shot], box: null, where: p.name });
+    return;
+  }
+  if (e.target.closest('[data-clear]')) { clearFilters(); return; }
+  const choice = e.target.closest('.choice');
+  if (choice) setRuling(choice.closest('.flag').dataset.id, choice.dataset.ruling);
+});
+const typing = {};
+document.addEventListener('input', (e) => {
+  const card = e.target.closest && e.target.closest('.flag');
+  const isSentence = !!card && e.target.tagName === 'INPUT' && !!e.target.closest('.newstd');
+  if (!card || (e.target.tagName !== 'TEXTAREA' && !isSentence)) return;
+  const id = card.dataset.id;
+  const cur = state.rulings[id] || { ruling: '' };
+  state.rulings[id] = { ruling: cur.ruling || '', reason: isSentence ? (cur.reason || '') : e.target.value, behaviour: isSentence ? e.target.value : (cur.behaviour || ''), date: today() };
+  keepLocal(); syncCard(id); syncProgress();
+  clearTimeout(typing[id]);
+  typing[id] = setTimeout(() => { delete typing[id]; keepWithPage(id); }, 700);
+});
+$('by').value = state.by;
+$('by').addEventListener('input', (e) => { state.by = e.target.value; keepLocal(); });
+
+/* ---------- taking the rulings out ---------- */
+function rulingsOut() {
+  return { runId: D.runId, rulings: D.flags.filter((f) => isComplete(state.rulings[f.id])).map((f) => {
+    const r = state.rulings[f.id];
+    const out = { flagId: f.id, ruling: r.ruling, reason: String(r.reason || '').trim(), by: state.by.trim(), date: r.date || today() };
+    const sentence = String(r.behaviour || '').trim();
+    if (r.ruling === 'new-standard' && sentence) out.behaviour = sentence;
+    return out;
+  }) };
+}
+function leftOut() {
+  const n = D.flags.filter((f) => { const r = state.rulings[f.id]; return r && ruleOf(r.ruling) && !isComplete(r); }).length;
+  return n ? ' ' + plural(n, 'flag still needs', 'flags still need') + ' a reason and ' + (n === 1 ? 'is' : 'are') + ' left out.' : '';
+}
+$('copy').addEventListener('click', async () => {
+  const out = rulingsOut();
+  const text = JSON.stringify(out, null, 2);
+  $('out-json').value = text;
+  $('out-status').textContent = 'Copying\u2026';
+  showDialog($('out'));
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch (err) {
+    try { $('out-json').focus(); $('out-json').select(); copied = document.execCommand('copy'); } catch (err2) { copied = false; }
+  }
+  $('out-status').textContent = (copied ? 'Copied ' + plural(out.rulings.length, 'ruling', 'rulings') + '. Paste them where the review is being recorded.' : 'Copying was not allowed here. Select the text below and copy it.') + leftOut();
+  if (!copied) { $('out-json').focus(); $('out-json').select(); }
+});
+$('download').addEventListener('click', () => {
+  const out = rulingsOut();
+  try {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2) + '\n'], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'rulings.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    savedLine('Downloaded rulings.json with ' + plural(out.rulings.length, 'ruling', 'rulings') + '.' + leftOut());
+  } catch (err) { savedLine('The download was not allowed here. Use Copy rulings.'); }
+});
+
+/* ---------- first paint ---------- */
+fillFilters();
+D.flags.forEach((f) => syncCard(f.id));
+syncProgress(); applyFilters(); savedLine();
+
+/* ---------- a published page can also save the rulings with itself ----------
+   Opened from a folder there is no window.claude, and the browser's own storage above is all there is.
+   Published, the page asks for its saved data and keeps one record per flag, so the rulings can be read
+   later without anyone copying them. */
+(async () => {
+  try {
+    for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await new Promise((r) => setTimeout(r, 100));
+    if (!(window.claude && window.claude.use)) return;
+    state.hosted = true;
+    $('download').hidden = true;                 // a published page is not allowed to start a download
+    savedLine();
+    const db = await window.claude.use('db');
+    if (!db) return;
+    state.db = db;
+    try {
+      const user = await window.claude.use('user');
+      if (user && (await user.can('data.write')) === false) state.canWrite = false;
+    } catch (e) { /* no answer: the first save will tell */ }
+    savedLine();
+    db.collection('rulings').onSnapshot((snap) => {
+      for (const d of snap.docs) {
+        const v = d.data() || {};
+        if (v.runId !== D.runId || !flagById.has(v.flagId)) continue;
+        const id = v.flagId;
+        const field = cards.get(id) && cards.get(id).querySelector('textarea');
+        const sentenceField = cards.get(id) && cards.get(id).querySelector('.newstd input');
+        if (typing[id] || (field && document.activeElement === field) || (sentenceField && document.activeElement === sentenceField)) continue;   // never write over what is being typed
+        if (!v.ruling && !v.reason && !v.behaviour) delete state.rulings[id];
+        else state.rulings[id] = { ruling: ruleOf(v.ruling) ? v.ruling : '', reason: String(v.reason || ''), behaviour: String(v.behaviour || ''), date: v.date || today() };
+        if (!state.by && v.by) { state.by = String(v.by); $('by').value = state.by; }
+        syncCard(id);
+      }
+      keepLocal(); syncProgress(); savedLine();
+    }, () => savedLine('Live updates stopped. Reload the page to see the latest rulings.'));
+  } catch (e) { /* stay with the browser's own storage */ }
+})();
+})();
+</script>
+</body>
+</html>

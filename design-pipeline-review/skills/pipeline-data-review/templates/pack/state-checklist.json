@@ -1,0 +1,93 @@
+{
+  "states": [
+    {
+      "id": "first-time",
+      "name": "First-time user",
+      "meaning": "The module with nothing set up yet, and guidance to start.",
+      "variesByPersona": true,
+      "lookFor": [
+        "what the screen shows before anything has ever been added (not the same as a search that found nothing)",
+        "a clear first step in plain words: one button, or a short set of starting steps"
+      ],
+      "flagWhen": "A new person lands on a blank or half-built screen with no way forward."
+    },
+    {
+      "id": "power-user",
+      "name": "Power user",
+      "meaning": "The module in heavy, everyday use.",
+      "variesByPersona": false,
+      "lookFor": [
+        "acting on many items at once",
+        "search, sorting, filters and column choices on long lists",
+        "a frequent task that takes more steps than it needs"
+      ],
+      "flagWhen": "A task done many times a day has no faster path, where an approved module gives one for the same job."
+    },
+    {
+      "id": "empty",
+      "name": "Empty",
+      "meaning": "A list, table or card with nothing to show.",
+      "variesByPersona": true,
+      "lookFor": [
+        "every list, table, card and tab that can hold nothing",
+        "what shows when a search or filter finds nothing, and how to clear it"
+      ],
+      "flagWhen": "Something that can be empty shows a blank area with no message."
+    },
+    {
+      "id": "loading",
+      "name": "Loading",
+      "meaning": "What shows while data arrives.",
+      "variesByPersona": false,
+      "lookFor": [
+        "what each screen shows before its data is there",
+        "what a button shows while its action is running"
+      ],
+      "flagWhen": "A screen or a part of it shows nothing, or old content, while it waits."
+    },
+    {
+      "id": "error",
+      "name": "Error",
+      "meaning": "What shows when something fails to load or save.",
+      "variesByPersona": false,
+      "lookFor": [
+        "what shows when loading fails, and a way to try again",
+        "what shows when saving fails, and whether what was typed is kept"
+      ],
+      "flagWhen": "A failure shows nothing, or a message that does not say what to do next."
+    },
+    {
+      "id": "at-scale",
+      "name": "Data at scale",
+      "meaning": "How the screen holds up with a large amount of data.",
+      "variesByPersona": true,
+      "lookFor": [
+        "long lists: paging, or another way to move through them",
+        "long names and large numbers: whether they wrap, shorten or break the layout"
+      ],
+      "flagWhen": "A list, a name or a count that can grow large has no plan for it."
+    },
+    {
+      "id": "expired",
+      "name": "Expired data",
+      "meaning": "What happens when items are removed over time: a notice, or a quiet removal, decided module by module.",
+      "variesByPersona": false,
+      "lookFor": [
+        "anything the product keeps for a set time and then removes",
+        "what the screen says before and after an item goes"
+      ],
+      "flagWhen": "Items disappear after a time and the module does not say what happens to them."
+    },
+    {
+      "id": "restricted",
+      "name": "Restricted access",
+      "meaning": "The screen for a role that may only read it, or may not open it at all. This one check stands in for role-by-role access.",
+      "variesByPersona": false,
+      "lookFor": [
+        "what a read-only role sees in place of the buttons that change things",
+        "what a role with no access sees when it opens the screen"
+      ],
+      "flagWhen": "A limited role sees actions it cannot use, or a blank screen with no reason given."
+    }
+  ]
+}

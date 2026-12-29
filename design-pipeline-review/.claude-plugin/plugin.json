@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "design-pipeline-review",
+  "version": "0.1.0",
+  "description": "Two reviewers for the review stage of a design pipeline: a design reviewer (consistency, states, flow, persona fit, coverage, design-system use) and a data reviewer (the same data across modules, personas, input points, system-made data, data at scale and after it expires). Each checks one feature of a running product against that product's own approved work, inside one hour, and shows every flag on a screenshot.",
+  "author": {
+    "name": "Pranjal Gupta"
+  },
+  "license": "MIT"
+}

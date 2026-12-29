@@ -1,0 +1,10 @@
+{
+  "product": "",
+  "packVersion": 1,
+  "source": { "root": "" },
+  "designers": [],
+  "basePersona": "admin",
+  "otherPersonas": [],
+  "restrictedPersona": "restricted",
+  "themes": ["light", "dark"]
+}

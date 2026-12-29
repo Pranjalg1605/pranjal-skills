@@ -27,7 +27,8 @@ It is written for any Claude session, in any project, that Pranjal asks to "add 
    earlier "yes" does not cover a later push.
 5. **A change reaches colleagues only when the skill's version number goes up.** Every change to a skill raises
    `version` in that skill's `plugin.json`. Forget it and nobody receives the change.
-6. **The `ruler` and `inspect` folders are generated.** Never edit them by hand (see "ruler and inspect" below).
+6. **The `ruler`, `inspect` and `design-pipeline-review` folders are generated.** Never edit them by hand (see
+   "ruler and inspect" and "design-pipeline-review" below).
 7. **Never switch the computer's signed-in GitHub account.** Other work on this computer depends on the account
    that is active. Use the one-command form under "Saving and sending".
 
@@ -46,6 +47,10 @@ pranjal-skills/
 
 The skill's name is the same in four places: the folder, `name` in `plugin.json`, the folder under `skills/`, and
 its entry in the index. Lower-case letters and hyphens only.
+
+**An entry may hold more than one skill** when they only make sense as a set (`design-pipeline-review` holds two).
+Then the entry's folder, `name` in `plugin.json` and the index entry share one name, and each skill has its own
+folder under `skills/`, named after that skill.
 
 ## Adding a new skill
 
@@ -119,6 +124,27 @@ version by itself when anything it carries has changed, and refuses to write if 
 commits and pushes nothing. Then check, show him, and save and send as for any other skill.
 
 The two always go out together: they carry the same add-on, and the newer copy wins on a colleague's computer.
+
+## design-pipeline-review
+
+Two reviewers in one entry, `pipeline-design-review` and `pipeline-data-review`, because a full review uses both.
+The folder is written by the reviewers' own build, from their home on his computer: a folder named
+`design-pipeline-review`, outside this library. If it is not known where that is, ask him.
+
+To put a new version here, raise `version` in that home folder's `package.json`, then run there:
+
+```
+node build.cjs --private-words "<the private-words file kept with his product's pack>" --share "<this library's folder>"
+```
+
+It rebuilds both reviewers, rewrites `design-pipeline-review/` with its manifest, its MIT `LICENSE` file and its
+install lines, and keeps the index entry in step. It refuses to write when it finds a private word or a path on one
+computer, and when what the entry carries has changed while the version has not. It commits and pushes nothing.
+Then check, show him, and save and send as for any other skill.
+
+The reviewers know nothing about any product. What a product has approved lives in that product's own *pack*, which
+stays with the product. **A pack never comes into this library**, and neither does a review page or a screenshot
+made from one.
 
 ## A skill that runs something by itself
 

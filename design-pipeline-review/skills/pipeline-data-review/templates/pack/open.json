@@ -1,0 +1,11 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "viewport": { "width": 1440, "height": 900 },
+  "signIn": [],
+  "themes": { "light": [], "dark": [] },
+  "personas": {
+    "admin": { "label": "Admin", "enter": [] },
+    "restricted": { "label": "Restricted role", "enter": [] }
+  },
+  "settle": { "waitMs": 400, "hide": [] }
+}
