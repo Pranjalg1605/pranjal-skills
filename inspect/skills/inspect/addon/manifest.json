@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ruler and Inspect (localhost)",
-  "version": "2026.12.22.988",
+  "version": "2026.12.29.931",
   "description": "Rulers and guides with Shift + R; size, spacing, colours and states with Alt. Only on pages served from this computer.",
   "icons": {
     "16": "icon16.png",
@@ -39,6 +39,21 @@
       "css": [
         "ruler.css"
       ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://localhost/*",
+        "https://localhost/*",
+        "http://127.0.0.1/*",
+        "https://127.0.0.1/*",
+        "http://*.localhost/*",
+        "https://*.localhost/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "world": "MAIN",
       "run_at": "document_idle"
     }
   ],

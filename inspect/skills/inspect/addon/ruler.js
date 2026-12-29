@@ -6,8 +6,8 @@
   if (window.top !== window) return;
   if (window.__rulerTool) return;
   window.__rulerTool = true;
-  const VERSION = "2026.12.22.988";
-  const STYLES = '/* Ruler and Measure. BUILT FILE: change the source, not this. */\n.mdt-ruler {\n  --rl-size: 20px;\n  --rl-red: #F24822;\n  --rl-red-chip: #C8320B;\n  --rl-blue: #0C8CE9;\n  --rl-blue-chip: #0B6BCB;\n  --rl-ground: rgb(219 234 254 / 0.96);\n  --rl-edge: #93C5FD;\n  --rl-ink: #1D4ED8;\n  --rl-ink-strong: #1E3A8A;\n  --rl-tick: #3B82F6;\n  --rl-faint: rgb(59 130 246 / 0.5);\n  --rl-mark: #DC2626;\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  pointer-events: none;\n  font-family: var(--mdt-font-sans, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);\n  font-variant-numeric: tabular-nums;\n}\n.mdt-ruler[data-rl-dark] {\n  --rl-ground: rgb(30 58 138 / 0.96);\n  --rl-edge: #1D4ED8;\n  --rl-ink: #BFDBFE;\n  --rl-ink-strong: #EFF6FF;\n  --rl-tick: #93C5FD;\n  --rl-faint: rgb(147 197 253 / 0.5);\n  --rl-mark: #FB923C;\n}\n.mdt-ruler .rl-measure {\n  z-index: 1;\n}\n.mdt-ruler .rl-guides {\n  position: absolute;\n  inset: 0;\n  z-index: 2;\n}\n.mdt-ruler .rl-bar {\n  z-index: 3;\n}\n.mdt-ruler .rl-corner {\n  z-index: 4;\n}\n.mdt-ruler .rl-bar {\n  position: absolute;\n  overflow: hidden;\n  pointer-events: auto;\n  touch-action: none;\n  user-select: none;\n  background-color: var(--rl-ground);\n  background-repeat: no-repeat;\n}\n.mdt-ruler .rl-top {\n  left: 0;\n  right: 0;\n  top: 0;\n  height: var(--rl-size);\n  border-bottom: 1px solid var(--rl-edge);\n  cursor: row-resize;\n  background-image:\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 100px),\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 50px),\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-faint) 0 1px,\n      transparent 1px 10px);\n  background-size:\n    100% 100%,\n    100% 8px,\n    100% 4px;\n  background-position: 0 100%;\n}\n.mdt-ruler .rl-left {\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: var(--rl-size);\n  border-right: 1px solid var(--rl-edge);\n  cursor: col-resize;\n  background-image:\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 100px),\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 50px),\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-faint) 0 1px,\n      transparent 1px 10px);\n  background-size:\n    100% 100%,\n    8px 100%,\n    4px 100%;\n  background-position: 100% 0;\n}\n.mdt-ruler .rl-corner {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: var(--rl-size);\n  height: var(--rl-size);\n  pointer-events: auto;\n  cursor: default;\n  background: var(--rl-ground);\n  border-right: 1px solid var(--rl-edge);\n  border-bottom: 1px solid var(--rl-edge);\n}\n.mdt-ruler .rl-num {\n  position: absolute;\n  font-size: 9px;\n  line-height: 1;\n  letter-spacing: 0.01em;\n  color: var(--rl-ink);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-num {\n  top: 2px;\n}\n.mdt-ruler .rl-left .rl-num {\n  left: 2px;\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}\n.mdt-ruler .rl-mark {\n  position: absolute;\n  background: var(--rl-mark);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-mark {\n  top: 0;\n  bottom: 0;\n  width: 1px;\n}\n.mdt-ruler .rl-left .rl-mark {\n  left: 0;\n  right: 0;\n  height: 1px;\n}\n.mdt-ruler .rl-mark-val {\n  position: absolute;\n  font-size: 9px;\n  line-height: 1;\n  font-weight: 600;\n  color: var(--rl-ink-strong);\n  background: var(--rl-ground);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-mark-val {\n  top: 1px;\n  padding: 1px 3px 1px 2px;\n}\n.mdt-ruler .rl-left .rl-mark-val {\n  left: 1px;\n  padding: 2px 1px 3px;\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}\n.mdt-ruler .rl-guide {\n  position: absolute;\n  pointer-events: auto;\n  touch-action: none;\n  user-select: none;\n}\n.mdt-ruler .rl-guide::before {\n  content: "";\n  position: absolute;\n  background: var(--rl-red);\n}\n.mdt-ruler .rl-guide-y {\n  left: 0;\n  right: 0;\n  height: 9px;\n  margin-top: -4px;\n  cursor: row-resize;\n}\n.mdt-ruler .rl-guide-y::before {\n  left: 0;\n  right: 0;\n  top: 4px;\n  height: 1px;\n}\n.mdt-ruler .rl-guide-x {\n  top: 0;\n  bottom: 0;\n  width: 9px;\n  margin-left: -4px;\n  cursor: col-resize;\n}\n.mdt-ruler .rl-guide-x::before {\n  top: 0;\n  bottom: 0;\n  left: 4px;\n  width: 1px;\n}\n.mdt-ruler .rl-guide b {\n  position: absolute;\n  font-size: 10px;\n  line-height: 1;\n  font-weight: 600;\n  padding: 2px 4px;\n  border-radius: 3px;\n  color: #fff;\n  background: var(--rl-red-chip);\n  white-space: nowrap;\n  pointer-events: none;\n}\n.mdt-ruler .rl-guide.rl-picked::before {\n  background: var(--rl-blue);\n}\n.mdt-ruler .rl-guide.rl-picked b {\n  background: var(--rl-blue-chip);\n}\n.mdt-ruler .rl-guide-y.rl-picked::before {\n  height: 2px;\n  top: 3.5px;\n}\n.mdt-ruler .rl-guide-x.rl-picked::before {\n  width: 2px;\n  left: 3.5px;\n}\n.mdt-ruler .rl-guide-y b {\n  left: calc(var(--rl-size) + 4px);\n  top: 7px;\n}\n.mdt-ruler .rl-guide-x b {\n  top: calc(var(--rl-size) + 4px);\n  left: 7px;\n}\n.mdt-ruler .rl-measure {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.mdt-ruler .rl-box {\n  position: absolute;\n  box-sizing: border-box;\n}\n.mdt-ruler .rl-box-pin {\n  border: 1px solid var(--rl-blue);\n  background: rgb(12 140 233 / 0.16);\n}\n.mdt-ruler .rl-box-hover {\n  border: 1px solid var(--rl-red);\n}\n.mdt-ruler .rl-box-outer {\n  border: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-line {\n  position: absolute;\n  background: var(--rl-red);\n}\n.mdt-ruler .rl-dash-h {\n  position: absolute;\n  height: 0;\n  border-top: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-dash-v {\n  position: absolute;\n  width: 0;\n  border-left: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-chip {\n  position: absolute;\n  font-size: 11px;\n  line-height: 1;\n  font-weight: 600;\n  padding: 3px 5px;\n  border-radius: 4px;\n  color: #fff;\n  background: var(--rl-red-chip);\n  white-space: nowrap;\n}\n.mdt-ruler .rl-chip-size {\n  background: var(--rl-blue-chip);\n}\n.mdt-ruler .rl-held {\n  position: absolute;\n  z-index: 5;\n  top: 28px;\n  left: 50%;\n  transform: translateX(-50%);\n  padding: 6px 10px;\n  border-radius: 6px;\n  font-size: 11.5px;\n  line-height: 1.2;\n  font-weight: 600;\n  white-space: nowrap;\n  color: #fff;\n  background: var(--rl-blue-chip);\n  box-shadow: 0 4px 12px rgb(0 0 0 / 0.24);\n}\n.mdt-ruler .rl-held[hidden] {\n  display: none;\n}\n.mdt-ruler .rl-card {\n  position: absolute;\n  box-sizing: border-box;\n  display: grid;\n  gap: 6px;\n  padding: 9px 11px;\n  background: #0F172A;\n  color: #fff;\n  border: 1px solid rgb(255 255 255 / 0.18);\n  border-radius: 8px;\n  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);\n  font-size: 11.5px;\n  line-height: 1.2;\n  white-space: nowrap;\n}\n.mdt-ruler .rl-card-live {\n  pointer-events: auto;\n}\n.mdt-ruler .rl-card-full {\n  min-width: 320px;\n}\n.mdt-ruler .rl-stage {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 84px;\n  max-height: 172px;\n  padding: 18px;\n  margin: -1px -3px 2px;\n  border: 1px solid rgb(255 255 255 / 0.14);\n  border-radius: 6px;\n  overflow: hidden;\n  white-space: normal;\n  line-height: normal;\n  font-size: initial;\n  color: initial;\n  background-color: #334155;\n  background-image:\n    conic-gradient(\n      #475569 25%,\n      transparent 0 50%,\n      #475569 0 75%,\n      transparent 0);\n  background-size: 12px 12px;\n}\n.mdt-ruler .rl-stage-frame {\n  flex: none;\n  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);\n}\n.mdt-ruler .rl-stage-note {\n  font-size: 11px;\n  color: #94A3B8;\n  background: #0F172A;\n  padding: 4px 8px;\n  border-radius: 4px;\n}\n.mdt-ruler .rl-stage-scale {\n  position: absolute;\n  right: 6px;\n  bottom: 5px;\n  font-size: 9.5px;\n  line-height: 1;\n  padding: 2px 4px;\n  border-radius: 3px;\n  color: #E2E8F0;\n  background: rgb(15 23 42 / 0.82);\n}\n.mdt-ruler .rl-tabs {\n  display: flex;\n  gap: 2px;\n  padding: 2px;\n  margin: 0 -3px 2px;\n  border-radius: 6px;\n  background: rgb(255 255 255 / 0.07);\n}\n.mdt-ruler .rl-tab {\n  flex: 1;\n  text-align: center;\n  padding: 5px 6px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-tab-same {\n  color: #64748B;\n}\n.mdt-ruler .rl-tab-on {\n  background: #F8FAFC;\n  color: #0F172A;\n}\n.mdt-ruler .rl-card-live .rl-tab {\n  cursor: pointer;\n}\n.mdt-ruler .rl-card-live .rl-tab:not(.rl-tab-on):hover {\n  background: rgb(255 255 255 / 0.1);\n}\n.mdt-ruler .rl-hint {\n  font-size: 10.5px;\n  color: #94A3B8;\n  text-align: center;\n}\n.mdt-ruler .rl-k-changed {\n  color: #7DD3FC;\n}\n.mdt-ruler .rl-row {\n  display: grid;\n  grid-template-columns: 52px 12px minmax(0, auto) 1fr;\n  column-gap: 8px;\n  align-items: center;\n}\n.mdt-ruler .rl-card-live .rl-row[data-copy] {\n  cursor: copy;\n}\n.mdt-ruler .rl-card-live .rl-row[data-copy]:hover .rl-n {\n  text-decoration: underline;\n}\n.mdt-ruler .rl-k {\n  color: #94A3B8;\n}\n.mdt-ruler .rl-plain {\n  grid-column: 2 / -1;\n  font-weight: 600;\n}\n.mdt-ruler .rl-sw {\n  width: 12px;\n  height: 12px;\n  box-sizing: border-box;\n  border-radius: 3px;\n  border: 1px solid rgb(255 255 255 / 0.4);\n}\n.mdt-ruler .rl-n {\n  font-weight: 600;\n}\n.mdt-ruler .rl-off {\n  color: #FCD34D;\n}\n.mdt-ruler .rl-near {\n  display: inline;\n  margin-left: 6px;\n  font-weight: 500;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-hex {\n  justify-self: end;\n  padding-left: 10px;\n  font-family: var(--mdt-font-mono, ui-monospace, monospace);\n  color: #E2E8F0;\n}\n.mdt-ruler {\n  font-size: 12px;\n  font-weight: 400;\n  font-style: normal;\n  line-height: 1.2;\n  letter-spacing: normal;\n  word-spacing: normal;\n  text-transform: none;\n  text-align: left;\n  text-indent: 0;\n  text-shadow: none;\n  direction: ltr;\n  color: #0F172A;\n}\n.mdt-ruler,\n.mdt-ruler [class^=rl-],\n.mdt-ruler [class^=rl-]::before,\n.mdt-ruler [class^=rl-]::after {\n  box-sizing: border-box;\n}\n.mdt-ruler .rl-guide b,\n.mdt-ruler .rl-chip,\n.mdt-ruler .rl-n,\n.mdt-ruler .rl-plain,\n.mdt-ruler .rl-tab,\n.mdt-ruler .rl-held,\n.mdt-ruler .rl-mark-val {\n  font-style: normal;\n}\n';
+  const VERSION = "2026.12.29.931";
+  const STYLES = '/* Ruler and Measure. BUILT FILE: change the source, not this. */\n.mdt-ruler {\n  --rl-size: 20px;\n  --rl-red: #F24822;\n  --rl-red-chip: #C8320B;\n  --rl-blue: #0C8CE9;\n  --rl-blue-chip: #0B6BCB;\n  --rl-ground: rgb(219 234 254 / 0.96);\n  --rl-edge: #93C5FD;\n  --rl-ink: #1D4ED8;\n  --rl-ink-strong: #1E3A8A;\n  --rl-tick: #3B82F6;\n  --rl-faint: rgb(59 130 246 / 0.5);\n  --rl-mark: #DC2626;\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  pointer-events: none;\n  font-family: var(--mdt-font-sans, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);\n  font-variant-numeric: tabular-nums;\n}\n.mdt-ruler[data-rl-dark] {\n  --rl-ground: rgb(30 58 138 / 0.96);\n  --rl-edge: #1D4ED8;\n  --rl-ink: #BFDBFE;\n  --rl-ink-strong: #EFF6FF;\n  --rl-tick: #93C5FD;\n  --rl-faint: rgb(147 197 253 / 0.5);\n  --rl-mark: #FB923C;\n}\n.mdt-ruler .rl-measure {\n  z-index: 1;\n}\n.mdt-ruler .rl-guides {\n  position: absolute;\n  inset: 0;\n  z-index: 2;\n}\n.mdt-ruler .rl-bar {\n  z-index: 3;\n}\n.mdt-ruler .rl-corner {\n  z-index: 4;\n}\n.mdt-ruler .rl-bar {\n  position: absolute;\n  overflow: hidden;\n  pointer-events: auto;\n  touch-action: none;\n  user-select: none;\n  background-color: var(--rl-ground);\n  background-repeat: no-repeat;\n}\n.mdt-ruler .rl-top {\n  left: 0;\n  right: 0;\n  top: 0;\n  height: var(--rl-size);\n  border-bottom: 1px solid var(--rl-edge);\n  cursor: row-resize;\n  background-image:\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 100px),\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 50px),\n    repeating-linear-gradient(\n      90deg,\n      var(--rl-faint) 0 1px,\n      transparent 1px 10px);\n  background-size:\n    100% 100%,\n    100% 8px,\n    100% 4px;\n  background-position: 0 100%;\n}\n.mdt-ruler .rl-left {\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: var(--rl-size);\n  border-right: 1px solid var(--rl-edge);\n  cursor: col-resize;\n  background-image:\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 100px),\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-tick) 0 1px,\n      transparent 1px 50px),\n    repeating-linear-gradient(\n      180deg,\n      var(--rl-faint) 0 1px,\n      transparent 1px 10px);\n  background-size:\n    100% 100%,\n    8px 100%,\n    4px 100%;\n  background-position: 100% 0;\n}\n.mdt-ruler .rl-corner {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: var(--rl-size);\n  height: var(--rl-size);\n  pointer-events: auto;\n  cursor: default;\n  background: var(--rl-ground);\n  border-right: 1px solid var(--rl-edge);\n  border-bottom: 1px solid var(--rl-edge);\n}\n.mdt-ruler .rl-num {\n  position: absolute;\n  font-size: 9px;\n  line-height: 1;\n  letter-spacing: 0.01em;\n  color: var(--rl-ink);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-num {\n  top: 2px;\n}\n.mdt-ruler .rl-left .rl-num {\n  left: 2px;\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}\n.mdt-ruler .rl-mark {\n  position: absolute;\n  background: var(--rl-mark);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-mark {\n  top: 0;\n  bottom: 0;\n  width: 1px;\n}\n.mdt-ruler .rl-left .rl-mark {\n  left: 0;\n  right: 0;\n  height: 1px;\n}\n.mdt-ruler .rl-mark-val {\n  position: absolute;\n  font-size: 9px;\n  line-height: 1;\n  font-weight: 600;\n  color: var(--rl-ink-strong);\n  background: var(--rl-ground);\n  pointer-events: none;\n}\n.mdt-ruler .rl-top .rl-mark-val {\n  top: 1px;\n  padding: 1px 3px 1px 2px;\n}\n.mdt-ruler .rl-left .rl-mark-val {\n  left: 1px;\n  padding: 2px 1px 3px;\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}\n.mdt-ruler .rl-guide {\n  position: absolute;\n  pointer-events: auto;\n  touch-action: none;\n  user-select: none;\n}\n.mdt-ruler .rl-guide::before {\n  content: "";\n  position: absolute;\n  background: var(--rl-red);\n}\n.mdt-ruler .rl-guide-y {\n  left: 0;\n  right: 0;\n  height: 9px;\n  margin-top: -4px;\n  cursor: row-resize;\n}\n.mdt-ruler .rl-guide-y::before {\n  left: 0;\n  right: 0;\n  top: 4px;\n  height: 1px;\n}\n.mdt-ruler .rl-guide-x {\n  top: 0;\n  bottom: 0;\n  width: 9px;\n  margin-left: -4px;\n  cursor: col-resize;\n}\n.mdt-ruler .rl-guide-x::before {\n  top: 0;\n  bottom: 0;\n  left: 4px;\n  width: 1px;\n}\n.mdt-ruler .rl-guide b {\n  position: absolute;\n  font-size: 10px;\n  line-height: 1;\n  font-weight: 600;\n  padding: 2px 4px;\n  border-radius: 3px;\n  color: #fff;\n  background: var(--rl-red-chip);\n  white-space: nowrap;\n  pointer-events: none;\n}\n.mdt-ruler .rl-guide.rl-picked::before {\n  background: var(--rl-blue);\n}\n.mdt-ruler .rl-guide.rl-picked b {\n  background: var(--rl-blue-chip);\n}\n.mdt-ruler .rl-guide-y.rl-picked::before {\n  height: 2px;\n  top: 3.5px;\n}\n.mdt-ruler .rl-guide-x.rl-picked::before {\n  width: 2px;\n  left: 3.5px;\n}\n.mdt-ruler .rl-guide-y b {\n  left: calc(var(--rl-size) + 4px);\n  top: 7px;\n}\n.mdt-ruler .rl-guide-x b {\n  top: calc(var(--rl-size) + 4px);\n  left: 7px;\n}\n.mdt-ruler .rl-measure {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.mdt-ruler .rl-box {\n  position: absolute;\n  box-sizing: border-box;\n}\n.mdt-ruler .rl-box-pin {\n  border: 1px solid var(--rl-blue);\n  background: rgb(12 140 233 / 0.16);\n}\n.mdt-ruler .rl-box-hover {\n  border: 1px solid var(--rl-red);\n}\n.mdt-ruler .rl-box-outer {\n  border: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-map {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.mdt-ruler .rl-map-box {\n  position: absolute;\n  box-sizing: border-box;\n  transition: opacity 0.12s;\n}\n.mdt-ruler .rl-map-component.rl-map-d1 {\n  --rl-map-c: 56 189 248;\n}\n.mdt-ruler .rl-map-component.rl-map-d2 {\n  --rl-map-c: 167 139 250;\n}\n.mdt-ruler .rl-map-component.rl-map-d3 {\n  --rl-map-c: 244 114 182;\n}\n.mdt-ruler .rl-map-custom.rl-map-d1 {\n  --rl-map-c: 251 191 36;\n}\n.mdt-ruler .rl-map-custom.rl-map-d2 {\n  --rl-map-c: 251 146 60;\n}\n.mdt-ruler .rl-map-custom.rl-map-d3 {\n  --rl-map-c: 232 121 249;\n}\n.mdt-ruler .rl-map-box {\n  border: 1px solid rgb(var(--rl-map-c) / 0.95);\n  background: rgb(var(--rl-map-c) / 0.07);\n}\n.mdt-ruler .rl-map-box.rl-map-big {\n  border-width: 2px;\n  background: none;\n}\n.mdt-ruler .rl-map-dim {\n  opacity: 0.08;\n}\n.mdt-ruler .rl-map-label {\n  position: absolute;\n  left: -1px;\n  bottom: 100%;\n  max-width: calc(100% + 2px);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 0 4px;\n  border-radius: 4px 4px 0 0;\n  font-size: 10px;\n  line-height: 14px;\n  font-weight: 600;\n  color: #0B1220;\n}\n.mdt-ruler .rl-map-label.rl-map-label-in {\n  bottom: auto;\n  top: -1px;\n  border-radius: 0 0 4px 0;\n}\n.mdt-ruler .rl-map-box .rl-map-label {\n  background: rgb(var(--rl-map-c));\n}\n.mdt-ruler .rl-map-key {\n  display: flex;\n  flex-wrap: wrap;\n  column-gap: 12px;\n  row-gap: 4px;\n  margin: 0 0 8px;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-map-key-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.mdt-ruler .rl-map-dot {\n  display: inline-block;\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 2px;\n  background: rgb(var(--rl-map-c));\n}\n.mdt-ruler .rl-map-name .rl-map-dot {\n  margin-right: 6px;\n  vertical-align: 1px;\n}\n.mdt-ruler .rl-map-panel {\n  position: absolute;\n  top: 16px;\n  right: 16px;\n  width: 300px;\n  max-height: 60vh;\n  display: flex;\n  flex-direction: column;\n  padding: 12px;\n  border-radius: 10px;\n  background: #0F172A;\n  color: #F1F5F9;\n  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);\n  pointer-events: auto;\n  font-size: 12px;\n  line-height: 16px;\n}\n.mdt-ruler .rl-map-panel-component {\n  border: 1px solid rgb(56 189 248 / 0.5);\n}\n.mdt-ruler .rl-map-panel-custom {\n  border: 1px solid rgb(251 191 36 / 0.5);\n}\n.mdt-ruler .rl-map-head {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.mdt-ruler .rl-map-title {\n  flex: 1;\n  min-width: 0;\n}\n.mdt-ruler .rl-map-tool {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 26px;\n  height: 26px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: none;\n  color: #CBD5E1;\n  cursor: pointer;\n}\n.mdt-ruler .rl-map-tool:hover {\n  background: rgb(255 255 255 / 0.1);\n  color: #F8FAFC;\n}\n.mdt-ruler .rl-map-tool:focus-visible {\n  outline: 2px solid #38BDF8;\n  outline-offset: 1px;\n}\n.mdt-ruler .rl-map-panel {\n  cursor: grab;\n  user-select: none;\n}\n.mdt-ruler .rl-map-panel.rl-map-dragging {\n  cursor: grabbing;\n}\n.mdt-ruler .rl-map-panel.rl-map-min > :not(.rl-map-head) {\n  display: none;\n}\n.mdt-ruler .rl-map-arrow {\n  display: inline-flex;\n  width: 14px;\n  margin-right: 2px;\n  color: #94A3B8;\n  transition: transform 0.12s;\n  vertical-align: -1px;\n}\n.mdt-ruler .rl-map-arrow-open {\n  transform: rotate(90deg);\n}\n.mdt-ruler .rl-map-row:has(.rl-map-arrow:not(.rl-map-arrow-none)) {\n  cursor: pointer;\n}\n.mdt-ruler .rl-map-sub {\n  margin: 2px 0 8px;\n  color: #94A3B8;\n}\n.mdt-ruler .rl-map-search {\n  box-sizing: border-box;\n  width: 100%;\n  height: 30px;\n  margin: 0 0 8px;\n  padding: 0 10px;\n  border: 1px solid #334155;\n  border-radius: 6px;\n  background: #020617;\n  color: #F1F5F9;\n  font: inherit;\n  outline: none;\n}\n.mdt-ruler .rl-map-search::placeholder {\n  color: #64748B;\n}\n.mdt-ruler .rl-map-search:focus {\n  border-color: #38BDF8;\n}\n.mdt-ruler .rl-map-panel-custom .rl-map-search:focus {\n  border-color: #FBBF24;\n}\n.mdt-ruler .rl-map-none {\n  padding: 8px 6px;\n  color: #94A3B8;\n}\n.mdt-ruler .rl-map-search {\n  user-select: text;\n  cursor: text;\n}\n.mdt-ruler .rl-map-rows {\n  overflow: auto;\n  margin: 0 -6px;\n}\n.mdt-ruler .rl-map-row {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  column-gap: 8px;\n  padding: 4px 6px;\n  border-radius: 6px;\n  cursor: default;\n}\n.mdt-ruler .rl-map-row:hover {\n  background: rgb(255 255 255 / 0.08);\n}\n.mdt-ruler .rl-map-name {\n  font-weight: 600;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.mdt-ruler .rl-map-count {\n  color: #CBD5E1;\n  font-variant-numeric: tabular-nums;\n}\n.mdt-ruler .rl-map-file {\n  grid-column: 1 / -1;\n  color: #94A3B8;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.mdt-ruler .rl-box-kid {\n  border: 1px dashed var(--rl-blue);\n  background: rgb(12 140 233 / 0.06);\n}\n.mdt-ruler .rl-hint.rl-hint-kids {\n  margin: 0 0 8px;\n  text-align: left;\n  color: #7DD3FC;\n}\n.mdt-ruler .rl-pad {\n  position: absolute;\n  box-sizing: border-box;\n  background: rgb(34 197 94 / 0.28);\n}\n.mdt-ruler .rl-chip.rl-chip-pad {\n  background: #15803D;\n}\n.mdt-ruler .rl-kind {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  column-gap: 8px;\n  row-gap: 2px;\n  margin-bottom: 8px;\n}\n.mdt-ruler .rl-kind-word {\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-weight: 600;\n}\n.mdt-ruler .rl-kind-component .rl-kind-word {\n  background: rgb(12 140 233 / 0.22);\n  color: #7DD3FC;\n}\n.mdt-ruler .rl-kind-custom .rl-kind-word {\n  background: rgb(245 158 11 / 0.2);\n  color: #FCD34D;\n}\n.mdt-ruler .rl-kind-name {\n  font-weight: 600;\n}\n.mdt-ruler .rl-kind-where {\n  flex-basis: 100%;\n  color: #94A3B8;\n}\n.mdt-ruler .rl-line {\n  position: absolute;\n  background: var(--rl-red);\n}\n.mdt-ruler .rl-dash-h {\n  position: absolute;\n  height: 0;\n  border-top: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-dash-v {\n  position: absolute;\n  width: 0;\n  border-left: 1px dashed var(--rl-red);\n}\n.mdt-ruler .rl-chip {\n  position: absolute;\n  font-size: 11px;\n  line-height: 1;\n  font-weight: 600;\n  padding: 3px 5px;\n  border-radius: 4px;\n  color: #fff;\n  background: var(--rl-red-chip);\n  white-space: nowrap;\n}\n.mdt-ruler .rl-chip-size {\n  background: var(--rl-blue-chip);\n}\n.mdt-ruler .rl-held {\n  position: absolute;\n  z-index: 5;\n  top: 28px;\n  left: 50%;\n  transform: translateX(-50%);\n  padding: 6px 10px;\n  border-radius: 6px;\n  font-size: 11.5px;\n  line-height: 1.2;\n  font-weight: 600;\n  white-space: nowrap;\n  color: #fff;\n  background: var(--rl-blue-chip);\n  box-shadow: 0 4px 12px rgb(0 0 0 / 0.24);\n}\n.mdt-ruler .rl-held[hidden] {\n  display: none;\n}\n.mdt-ruler .rl-card {\n  position: absolute;\n  box-sizing: border-box;\n  display: grid;\n  gap: 6px;\n  padding: 9px 11px;\n  background: #0F172A;\n  color: #fff;\n  border: 1px solid rgb(255 255 255 / 0.18);\n  border-radius: 8px;\n  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);\n  font-size: 11.5px;\n  line-height: 1.2;\n  white-space: nowrap;\n}\n.mdt-ruler .rl-card-live {\n  pointer-events: auto;\n}\n.mdt-ruler .rl-card-full {\n  min-width: 320px;\n}\n.mdt-ruler .rl-stage {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 84px;\n  max-height: 172px;\n  padding: 18px;\n  margin: -1px -3px 2px;\n  border: 1px solid rgb(255 255 255 / 0.14);\n  border-radius: 6px;\n  overflow: hidden;\n  white-space: normal;\n  line-height: normal;\n  font-size: initial;\n  color: initial;\n  background-color: #334155;\n  background-image:\n    conic-gradient(\n      #475569 25%,\n      transparent 0 50%,\n      #475569 0 75%,\n      transparent 0);\n  background-size: 12px 12px;\n}\n.mdt-ruler .rl-stage-frame {\n  flex: none;\n  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);\n}\n.mdt-ruler .rl-stage-note {\n  font-size: 11px;\n  color: #94A3B8;\n  background: #0F172A;\n  padding: 4px 8px;\n  border-radius: 4px;\n}\n.mdt-ruler .rl-stage-scale {\n  position: absolute;\n  right: 6px;\n  bottom: 5px;\n  font-size: 9.5px;\n  line-height: 1;\n  padding: 2px 4px;\n  border-radius: 3px;\n  color: #E2E8F0;\n  background: rgb(15 23 42 / 0.82);\n}\n.mdt-ruler .rl-tabs {\n  display: flex;\n  gap: 2px;\n  padding: 2px;\n  margin: 0 -3px 2px;\n  border-radius: 6px;\n  background: rgb(255 255 255 / 0.07);\n}\n.mdt-ruler .rl-tab {\n  flex: 1;\n  text-align: center;\n  padding: 5px 6px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-tab-same {\n  color: #64748B;\n}\n.mdt-ruler .rl-tab-on {\n  background: #F8FAFC;\n  color: #0F172A;\n}\n.mdt-ruler .rl-card-live .rl-tab {\n  cursor: pointer;\n}\n.mdt-ruler .rl-card-live .rl-tab:not(.rl-tab-on):hover {\n  background: rgb(255 255 255 / 0.1);\n}\n.mdt-ruler .rl-hint {\n  font-size: 10.5px;\n  color: #94A3B8;\n  text-align: center;\n}\n.mdt-ruler .rl-k-changed {\n  color: #7DD3FC;\n}\n.mdt-ruler .rl-row {\n  display: grid;\n  grid-template-columns: 52px 12px minmax(0, auto) 1fr;\n  column-gap: 8px;\n  align-items: center;\n}\n.mdt-ruler .rl-card-live .rl-row[data-copy] {\n  cursor: copy;\n}\n.mdt-ruler .rl-card-live .rl-row[data-copy]:hover .rl-n {\n  text-decoration: underline;\n}\n.mdt-ruler .rl-k {\n  color: #94A3B8;\n}\n.mdt-ruler .rl-plain {\n  grid-column: 2 / -1;\n  font-weight: 600;\n}\n.mdt-ruler .rl-sw {\n  width: 12px;\n  height: 12px;\n  box-sizing: border-box;\n  border-radius: 3px;\n  border: 1px solid rgb(255 255 255 / 0.4);\n}\n.mdt-ruler .rl-n {\n  font-weight: 600;\n}\n.mdt-ruler .rl-off {\n  color: #FCD34D;\n}\n.mdt-ruler .rl-near {\n  display: inline;\n  margin-left: 6px;\n  font-weight: 500;\n  color: #CBD5E1;\n}\n.mdt-ruler .rl-hex {\n  justify-self: end;\n  padding-left: 10px;\n  font-family: var(--mdt-font-mono, ui-monospace, monospace);\n  color: #E2E8F0;\n}\n.mdt-ruler {\n  font-size: 12px;\n  font-weight: 400;\n  font-style: normal;\n  line-height: 1.2;\n  letter-spacing: normal;\n  word-spacing: normal;\n  text-transform: none;\n  text-align: left;\n  text-indent: 0;\n  text-shadow: none;\n  direction: ltr;\n  color: #0F172A;\n}\n.mdt-ruler,\n.mdt-ruler [class^=rl-],\n.mdt-ruler [class^=rl-]::before,\n.mdt-ruler [class^=rl-]::after {\n  box-sizing: border-box;\n}\n.mdt-ruler .rl-guide b,\n.mdt-ruler .rl-chip,\n.mdt-ruler .rl-n,\n.mdt-ruler .rl-plain,\n.mdt-ruler .rl-tab,\n.mdt-ruler .rl-held,\n.mdt-ruler .rl-mark-val {\n  font-style: normal;\n}\n';
   if (!(typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id)) {
     const tag = document.createElement("style");
     tag.setAttribute("data-ruler-tool", "");
@@ -395,6 +395,118 @@
     dropRoot();
   }
   let offMeasure = null;
+  function kindCore(el) {
+    const key = el && Object.keys(el).find((k) => k.startsWith("__reactFiber$"));
+    if (!key) return void 0;
+    const nameOf2 = (t) => {
+      if (!t || typeof t === "string") return null;
+      return t.displayName || t.name || t.render && (t.render.displayName || t.render.name) || t.type && nameOf2(t.type) || null;
+    };
+    const fileOf = (f) => {
+      if (!f) return null;
+      if (f._debugSource && f._debugSource.fileName) return String(f._debugSource.fileName).replace(/\\/g, "/");
+      const stack = f._debugStack && f._debugStack.stack;
+      if (!stack) return null;
+      for (const l of String(stack).split("\n").slice(1)) {
+        const m = /(https?:\/\/[^\s)]+?|\/[^\s)]+?):\d+:\d+/.exec(l);
+        if (m && !/\/(react|react-dom|scheduler|jsx-(dev-)?runtime)[^/]*\.js|chunk-|react_jsx/.test(m[1])) return m[1].split("?")[0];
+      }
+      return null;
+    };
+    const own = (file) => !!file && !/\/node_modules\//.test(file);
+    const short = (file) => file.split("/").pop();
+    const host = el[key];
+    const authorOf = (file) => {
+      const first = host._debugOwner;
+      const n = nameOf2(first && first.type);
+      if (n && !/\.|^Slot/.test(n)) return first;
+      for (let o = first, hops = 0; o && hops < 40; o = o._debugOwner, hops += 1) if (fileOf(o) === file && o._debugOwner) return o._debugOwner;
+      return first || null;
+    };
+    let seenPackage = false;
+    for (let f = host, hops = 0; f && hops < 60; f = f._debugOwner, hops += 1) {
+      const file = fileOf(f);
+      if (file && own(file)) {
+        if (f === host) {
+          const by = authorOf(file);
+          return { kind: "custom", file: short(file), by: nameOf2(by && by.type), inst: by };
+        }
+        const at = f._debugSource || {};
+        let part = null, partInst = null;
+        const chain = [];
+        for (let o = host._debugOwner, n = 0; o && o !== f && n < 40; o = o._debugOwner, n += 1) chain.push(o);
+        for (let i = chain.length - 1; i >= 0; i -= 1) {
+          const nm = nameOf2(chain[i].type);
+          if (!nm || nm.length < 3 || nm.includes("$") || nm.includes(".") || nm === nameOf2(f.type)) continue;
+          if (/^(Slot|SlotClone|Primitive|Presence|Portal|Popper|PopperAnchor|PopperContent|DismissableLayer|FocusScope|Collection|CollectionSlot|RovingFocusGroup|VisuallyHidden|Fragment|Suspense)$|^RovingFocus|CollectionSlot$|^Table(Cell|Row|Head|Header|Body|Footer|Caption)?$|Provider$|Context$|Anchor$|Impl$/.test(nm)) continue;
+          part = nm;
+          partInst = chain[i];
+          break;
+        }
+        return { kind: "component", name: nameOf2(f.type) || "a package part", part, file: short(file), src: { path: file, line: at.lineNumber || 0, col: at.columnNumber || 0 }, inst: partInst || f };
+      }
+      if (file || f !== host) seenPackage = true;
+    }
+    return seenPackage ? { kind: "component", name: nameOf2(host._debugOwner && host._debugOwner.type) || "a package part", file: null, inst: host._debugOwner || null } : null;
+  }
+  function readKind(el) {
+    const k = kindCore(el);
+    if (!k) return k;
+    const { inst, ...plain } = k;
+    return plain;
+  }
+  function scanKinds() {
+    const groups = /* @__PURE__ */ new Map(), instOf = /* @__PURE__ */ new Map();
+    const all = document.body ? document.body.getElementsByTagName("*") : [];
+    for (const el of all) {
+      if (el.closest(".mdt-ruler")) continue;
+      let k = null;
+      try {
+        k = kindCore(el);
+      } catch {
+        k = null;
+      }
+      if (!k || !k.inst) continue;
+      instOf.set(el, k.inst);
+      let g = groups.get(k.inst);
+      if (!g) {
+        g = { kind: k.kind, name: k.kind === "component" ? k.part || k.name : k.by || k.file, within: k.part ? k.name : null, file: k.file, src: k.src || null, tops: [] };
+        groups.set(k.inst, g);
+      }
+      if (instOf.get(el.parentElement) !== k.inst) {
+        g.tops.push(el);
+        let d = 1;
+        for (let a = el.parentElement; a; a = a.parentElement) {
+          const around = groups.get(instOf.get(a));
+          if (around && around !== g && around.kind === g.kind) {
+            d = around.depth + 1;
+            if (g.tops.length === 1) g.parent = around;
+            break;
+          }
+        }
+        g.depth = g.depth ? Math.min(g.depth, d) : d;
+      }
+    }
+    const out = [], ids = /* @__PURE__ */ new Map();
+    for (const g of groups.values()) {
+      const rects = [];
+      for (const el of g.tops) {
+        const r = el.getBoundingClientRect();
+        if (r.width >= 1 && r.height >= 1) rects.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      }
+      if (rects.length) {
+        ids.set(g, out.length);
+        out.push({ id: out.length, g, kind: g.kind, name: g.name, within: g.within, file: g.file, src: g.src, depth: g.depth || 1, rects });
+      }
+    }
+    for (const e of out) {
+      let p = e.g.parent;
+      while (p && !ids.has(p)) p = p.parent;
+      e.parent = p ? ids.get(p) : null;
+      delete e.g;
+    }
+    return out;
+  }
   function mountMeasure() {
     if (offMeasure) return;
     const measure = div("rl-measure", holdRoot());
@@ -407,6 +519,8 @@
     let base = null;
     let lift = 0;
     let pin = null;
+    let levels = [];
+    const level = () => levels[levels.length - 1] || null;
     let last = null;
     let queued = 0;
     const aimed = () => {
@@ -421,6 +535,18 @@
         if (!same(p.getBoundingClientRect(), r)) return p;
       }
       return null;
+    };
+    const childrenOf = (el) => {
+      for (let n = el, depth = 0; n && depth < 12; depth += 1) {
+        if (n instanceof SVGElement) return [];
+        const kids = [...n.children].filter((c) => !ours(c) && seen(c));
+        if (kids.length === 1 && same(kids[0].getBoundingClientRect(), n.getBoundingClientRect())) {
+          n = kids[0];
+          continue;
+        }
+        return kids;
+      }
+      return [];
     };
     let taken = [];
     let cardBox = null;
@@ -446,6 +572,7 @@
         if (r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight && !clash(r)) break;
       }
       taken.push(r);
+      return c;
     };
     const line = (x, y, w, h) => {
       const l = div("rl-line", measure);
@@ -567,12 +694,12 @@
       if (fill && fill.a > 0) out.push(["Fill", fill]);
       else if (cs.backgroundImage && cs.backgroundImage !== "none") out.push(["Fill", "Gradient or image"]);
       else {
-        let seen = null;
-        for (let p = el.parentElement; p && !seen; p = p.parentElement) {
+        let seen2 = null;
+        for (let p = el.parentElement; p && !seen2; p = p.parentElement) {
           const under = readColour(getComputedStyle(p).backgroundColor);
-          if (under && under.a > 0) seen = { ...under, behind: true };
+          if (under && under.a > 0) seen2 = { ...under, behind: true };
         }
-        out.push(["Fill", seen || "See-through"]);
+        out.push(["Fill", seen2 || "See-through"]);
       }
       const side2 = ["Top", "Right", "Bottom", "Left"].find((s) => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none");
       const edge = side2 && readColour(cs[`border${side2}Color`]);
@@ -622,6 +749,8 @@
       stage = { el, tab, read, node };
       return node;
     };
+    const differs = (a, b) => a.styles && b.styles ? a.sig !== b.sig : JSON.stringify(a.rows) !== JSON.stringify(b.rows);
+    const shownOf = (read) => read.states.map((s, i) => i).filter((i) => i === 0 || differs(read.states[0], read.states[i]));
     const readout = (el, A, B) => {
       if (tabOn !== el) {
         tab = 0;
@@ -652,23 +781,40 @@
       }
       const live = el === pin || !!read;
       const card = div(live ? "rl-card rl-card-live" : "rl-card", measure);
+      const kind = kindOf(el);
+      if (kind) {
+        const tag = div(`rl-kind rl-kind-${kind.kind}`, card);
+        div("rl-kind-word", tag).textContent = kind.kind === "component" ? "Component" : "Custom";
+        div("rl-kind-name", tag).textContent = kind.kind === "component" ? kind.part || kind.name : `written in ${kind.file}`;
+        if (kind.kind === "component" && kind.part) div("rl-kind-where", tag).textContent = `drawn inside ${kind.name}${kind.file ? `, placed in ${kind.file}` : ""}`;
+        else if (kind.kind === "component" && kind.file) div("rl-kind-where", tag).textContent = `placed in ${kind.file}`;
+        else if (kind.kind === "custom" && kind.by) div("rl-kind-where", tag).textContent = kind.by;
+      }
       const old = document.documentElement.getAttribute("data-palette") === "old";
-      if (read && tab >= read.states.length) tab = 0;
+      if (read && !shownOf(read).includes(tab)) tab = 0;
       if (read) {
         card.classList.add("rl-card-full");
         card.appendChild(stageOf(el, read, A));
-        const tabs = div("rl-tabs", card);
-        read.states.forEach((s, i) => {
-          const t = div("rl-tab", tabs);
-          t.textContent = s.name;
-          t.dataset.tab = i;
-          if (i === tab) t.classList.add("rl-tab-on");
-          if (i && s.styles && s.sig === read.states[0].sig) {
-            t.classList.add("rl-tab-same");
-            t.title = "Looks the same as Default";
+        const shown = shownOf(read);
+        if (shown.length > 1) {
+          const tabs = div("rl-tabs", card);
+          for (const i of shown) {
+            const t = div("rl-tab", tabs);
+            t.textContent = read.states[i].name;
+            t.dataset.tab = i;
+            if (i === tab) t.classList.add("rl-tab-on");
           }
-        });
-        if (el !== pin) div("rl-hint", card).textContent = "Move onto this card, or press ← →, to switch states";
+          if (el !== pin) div("rl-hint", card).textContent = "Move onto this card, or press ← →, to switch states";
+        }
+      }
+      if (el === pin) {
+        const lv = level();
+        if (lv) div("rl-hint rl-hint-kids", card).textContent = `Part ${lv.at + 1} of ${lv.kids.length} inside · ← → moves · Enter goes in · Shift + Enter goes out`;
+        else {
+          const n = childrenOf(el).length, up = outerOf(el), out = up && up !== document.body && up !== document.documentElement;
+          const say = [n ? `Enter selects the ${n} part${n === 1 ? "" : "s"} inside` : "", out ? "Shift + Enter selects the part around it" : ""].filter(Boolean).join(" · ");
+          if (say) div("rl-hint rl-hint-kids", card).textContent = say;
+        }
       }
       const rows = read ? read.states[tab].rows : snap(el);
       const first = read ? read.states[0].rows : rows;
@@ -702,6 +848,8 @@
         }
       };
       line2("Size", `${num(A.width)} × ${num(A.height)}`);
+      const pad = padText(el);
+      if (pad) line2("Padding", pad);
       for (const [label, value] of rows) {
         const was = first.find(([k]) => k === label);
         line2(label, value, tab > 0 && !(was && same2(was[1], value)));
@@ -772,6 +920,44 @@
       }, () => {
       });
     });
+    const padsOf = (el) => {
+      if (el instanceof SVGElement) return null;
+      const cs = getComputedStyle(el);
+      const p = ["Top", "Right", "Bottom", "Left"].map((s) => parseFloat(cs[`padding${s}`]) || 0);
+      const b = ["Top", "Right", "Bottom", "Left"].map((s) => parseFloat(cs[`border${s}Width`]) || 0);
+      return p.some((v) => v > 0) ? { p, b } : null;
+    };
+    const padding = (el, A) => {
+      const pads = padsOf(el);
+      if (!pads) return;
+      const [pt, pr, pb, pl] = pads.p, [bt, br, bb, bl] = pads.b;
+      const L = A.left + bl, T = A.top + bt, R = A.right - br, B = A.bottom - bb;
+      const band = (x, y, w, h) => {
+        if (w < 0.5 || h < 0.5) return;
+        const d = div("rl-pad", measure);
+        d.style.left = px(x);
+        d.style.top = px(y);
+        d.style.width = px(w);
+        d.style.height = px(h);
+      };
+      band(L, T, R - L, pt);
+      band(L, B - pb, R - L, pb);
+      band(L, T + pt, pl, B - T - pt - pb);
+      band(R - pr, T + pt, pr, B - T - pt - pb);
+      const cx = (L + R) / 2, cy = (T + B) / 2, green = (c) => c.classList.add("rl-chip-pad");
+      if (pt > 0) green(chip(num(pt), [[cx, T + pt / 2, MID], [cx - 28, T + pt / 2, MID], [cx, T - 12, MID]]));
+      if (pb > 0) green(chip(num(pb), [[cx, B - pb / 2, MID], [cx + 28, B - pb / 2, MID], [cx, B + 12, MID]]));
+      if (pl > 0) green(chip(num(pl), [[L + pl / 2, cy, MID], [L + pl / 2, cy - 14, MID], [L - 16, cy, MID]]));
+      if (pr > 0) green(chip(num(pr), [[R - pr / 2, cy, MID], [R - pr / 2, cy + 14, MID], [R + 16, cy, MID]]));
+    };
+    const padText = (el) => {
+      const pads = padsOf(el);
+      if (!pads) return null;
+      const [t, r, b, l] = pads.p.map(num);
+      if (t === r && r === b && b === l) return t;
+      if (t === b && l === r) return `${t} · ${r} | top and bottom · left and right`;
+      return `${t} · ${r} · ${b} · ${l} | top · right · bottom · left`;
+    };
     const inside = (el, A) => {
       const outer = outerOf(el);
       if (!outer) return;
@@ -787,6 +973,7 @@
       if (!alt && !frozen) return;
       if (pin && !pin.isConnected) {
         pin = null;
+        levels = [];
         if (!alt) {
           frozen = false;
           return;
@@ -800,12 +987,20 @@
           B = hover.getBoundingClientRect();
           box(B, "hover");
           between(A, B);
-        } else inside(pin, A);
+        } else {
+          padding(pin, A);
+          inside(pin, A);
+        }
+        const lv = level();
+        if (lv) {
+          for (const k of lv.kids) if (k !== pin && k.isConnected) box(k.getBoundingClientRect(), "kid");
+        }
         box(A, "pin");
         sized(A);
         readout(pin, A, B);
       } else if (hover && hover.isConnected) {
         const A = hover.getBoundingClientRect();
+        padding(hover, A);
         inside(hover, A);
         box(A, "pin");
         sized(A);
@@ -815,10 +1010,383 @@
     const redraw = () => {
       if (!queued) queued = requestAnimationFrame(draw);
     };
+    const seen = (n) => {
+      const r = n.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return null;
+      const cs = getComputedStyle(n);
+      return cs.visibility === "hidden" || +cs.opacity === 0 || cs.display === "none" ? null : r;
+    };
+    const deepest = (el, x, y) => {
+      for (let n = el, depth = 0; n && depth < 40; depth += 1) {
+        if (n instanceof SVGElement) return n.ownerSVGElement && !(n.parentElement instanceof SVGElement) ? n : n.closest("svg") || n;
+        let next = null;
+        for (let i = n.children.length - 1; i >= 0 && !next; i -= 1) {
+          const c = n.children[i], r = !ours(c) && seen(c);
+          if (r && x >= r.left && x < r.right && y >= r.top && y < r.bottom) next = c;
+        }
+        if (!next) return n;
+        n = next;
+      }
+      return el;
+    };
+    const passed = (hit, x, y) => {
+      const hr = hit.getBoundingClientRect(), hitArea = hr.width * hr.height;
+      let best = null, area = Infinity;
+      for (let a = hit.parentElement, up = 0; a && up < 3 && !best; a = a.parentElement, up += 1) {
+        const all = a.getElementsByTagName("*");
+        if (all.length > 400) break;
+        for (const c of all) {
+          if (c === hit || c.contains(hit) || hit.contains(c) || ours(c)) continue;
+          if (getComputedStyle(c).pointerEvents !== "none") continue;
+          const r = seen(c);
+          if (!r || x < r.left || x >= r.right || y < r.top || y >= r.bottom) continue;
+          const k = r.width * r.height;
+          if (k < area && k < hitArea) {
+            best = c;
+            area = k;
+          }
+        }
+      }
+      return best;
+    };
+    let map = null, mapQueued = 0, mapBoxes = [], lit = null, mapQuery = "", found = null;
+    let tree = null, mapPos = null, mapMin = false, mapHide = false, justDragged = false;
+    const openPaths = /* @__PURE__ */ new Set();
+    const mapLayer = div("rl-map", measure.parentElement);
+    const scanPage = () => {
+      let list = [];
+      try {
+        list = scanKinds();
+      } catch {
+        list = [];
+      }
+      if (list.length) return list;
+      try {
+        const html = document.documentElement;
+        html.removeAttribute("data-rl-kinds");
+        document.dispatchEvent(new CustomEvent("rl-kinds-scan"));
+        const said = html.getAttribute("data-rl-kinds");
+        html.removeAttribute("data-rl-kinds");
+        return said ? JSON.parse(said) : [];
+      } catch {
+        return [];
+      }
+    };
+    const named = /* @__PURE__ */ new Map();
+    const light = (name) => {
+      lit = name;
+      for (const b of mapBoxes) b.el.classList.toggle("rl-map-dim", name ? b.name !== name : !!found && !found.has(b.name));
+    };
+    const SVG = {
+      open: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg>',
+      eye: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>',
+      fold: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>',
+      unfold: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>'
+    };
+    const renderRows = () => {
+      const rows = mapLayer.querySelector(".rl-map-rows");
+      if (!rows || !tree) return;
+      const top = rows.scrollTop;
+      rows.textContent = "";
+      const q = mapQuery.trim().toLowerCase();
+      found = q ? /* @__PURE__ */ new Set() : null;
+      const hits = (n) => !q || n.find.includes(q);
+      const under = (n) => [...n.kids.values()].some((k) => hits(k) || under(k));
+      const sorted = (m) => [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+      let shown = 0;
+      const put = (n, into, level2) => {
+        const self = hits(n), inner = q ? under(n) : false;
+        if (q && !self && !inner) return;
+        shown += 1;
+        if (self && found) found.add(n.name);
+        const r = div(`rl-map-row rl-map-${map} rl-map-d${Math.min(3, level2)}`, into);
+        r.style.paddingLeft = px(6 + (level2 - 1) * 16);
+        r.dataset.name = n.name;
+        const open = inner || openPaths.has(n.path);
+        const nm = div("rl-map-name", r);
+        const arrow = div(n.kids.size ? "rl-map-arrow" : "rl-map-arrow rl-map-arrow-none", nm);
+        if (n.kids.size) {
+          arrow.innerHTML = SVG.open;
+          if (open) arrow.classList.add("rl-map-arrow-open");
+        }
+        div("rl-map-dot", nm);
+        nm.append(n.name);
+        div("rl-map-count", r).textContent = String(n.n);
+        const files = [...n.files].slice(0, 3).join(", ") + (n.files.size > 3 ? ` +${n.files.size - 3}` : "");
+        const bits = [];
+        if (n.kids.size) bits.push(`${n.kids.size} inside`);
+        if (n.files.size) bits.push((map === "component" ? "placed in " : "written in ") + files);
+        if (bits.length) div("rl-map-file", r).textContent = bits.join(" · ");
+        r.addEventListener("mouseenter", () => light(n.name));
+        r.addEventListener("mouseleave", () => light(null));
+        if (n.kids.size) r.addEventListener("click", () => {
+          if (justDragged) return;
+          if (openPaths.has(n.path)) openPaths.delete(n.path);
+          else openPaths.add(n.path);
+          renderRows();
+        });
+        if (open) {
+          const box2 = div("rl-map-kids", into);
+          for (const k of sorted(n.kids)) put(k, box2, level2 + 1);
+        }
+      };
+      for (const n of sorted(tree.kids)) put(n, rows, 1);
+      if (!shown) div("rl-map-none", rows).textContent = q ? "Nothing on this page matches" : "Nothing listed";
+      rows.scrollTop = top;
+      light(lit);
+    };
+    const filterRows = renderRows;
+    const place = (panel) => {
+      if (!mapPos) return;
+      const w = panel.offsetWidth, h = panel.offsetHeight;
+      mapPos.left = Math.max(8, Math.min(window.innerWidth - w - 8, mapPos.left));
+      mapPos.top = Math.max(8, Math.min(window.innerHeight - Math.min(h, 60) - 8, mapPos.top));
+      panel.style.left = px(mapPos.left);
+      panel.style.top = px(mapPos.top);
+      panel.style.right = "auto";
+    };
+    const dragFrom = (panel) => {
+      panel.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.altKey || e.target.closest("input, button")) return;
+        const box2 = panel.getBoundingClientRect();
+        const sx = e.clientX, sy = e.clientY;
+        let moved = false;
+        const move = (ev) => {
+          if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+          if (!moved) {
+            moved = true;
+            panel.classList.add("rl-map-dragging");
+          }
+          ev.preventDefault();
+          mapPos = { left: box2.left + ev.clientX - sx, top: box2.top + ev.clientY - sy };
+          place(panel);
+        };
+        const up = () => {
+          window.removeEventListener("pointermove", move, true);
+          window.removeEventListener("pointerup", up, true);
+          panel.classList.remove("rl-map-dragging");
+          if (moved) {
+            justDragged = true;
+            setTimeout(() => {
+              justDragged = false;
+            }, 0);
+          }
+        };
+        window.addEventListener("pointermove", move, true);
+        window.addEventListener("pointerup", up, true);
+      });
+    };
+    const drawMap = () => {
+      mapQueued = 0;
+      const wasMap = mapLayer.dataset.map, wasTop = mapLayer.querySelector(".rl-map-rows")?.scrollTop || 0;
+      const typing2 = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("rl-map-search") ? document.activeElement : null;
+      const caret = typing2 ? [typing2.selectionStart, typing2.selectionEnd] : null;
+      mapLayer.textContent = "";
+      mapBoxes = [];
+      tree = null;
+      if (!map) return;
+      const list = scanPage().filter((g) => g.kind === map);
+      for (const g of list) {
+        const at = g.src && g.src.line ? `${g.src.path}:${g.src.line}:${g.src.col}` : null;
+        if (at && named.has(at)) {
+          if (g.within) g.within = named.get(at) || g.within;
+          else g.name = named.get(at) || g.name;
+        } else if (at) {
+          named.set(at, null);
+          const k = { kind: "component", name: g.within || g.name, src: g.src };
+          textOf(g.src.path).then((text) => {
+            const row = text && text.split(/\r?\n/)[g.src.line - 1];
+            const m = row && /<\s*([A-Za-z_$][\w$.]*)/.exec(row.slice(Math.max(0, g.src.col - 2)));
+            if (m) {
+              named.set(at, m[1]);
+              if (m[1] !== k.name && map) queueMap();
+            }
+          }, () => {
+          });
+        }
+      }
+      const byId = new Map(list.map((g) => [g.id, g]));
+      const chainOf = (g) => {
+        const c = [], seen2 = /* @__PURE__ */ new Set();
+        for (let p = g; p && !seen2.has(p); p = p.parent != null ? byId.get(p.parent) : null) {
+          seen2.add(p);
+          c.unshift(p.name);
+        }
+        return c;
+      };
+      tree = { kids: /* @__PURE__ */ new Map() };
+      const nodeAt = (into, name, path) => {
+        let n = into.kids.get(name);
+        if (!n) {
+          n = { name, path, n: 0, files: /* @__PURE__ */ new Set(), kids: /* @__PURE__ */ new Map(), find: "" };
+          into.kids.set(name, n);
+        }
+        return n;
+      };
+      const levelOf = /* @__PURE__ */ new Map();
+      for (const g of list) {
+        const chain = chainOf(g);
+        levelOf.set(g, Math.min(3, chain.length));
+        let at = tree, path = "";
+        for (const name of chain) {
+          path += "/" + name;
+          at = nodeAt(at, name, path);
+        }
+        at.n += 1;
+        if (g.file) at.files.add(g.file);
+        at.find = [at.name, ...at.files, g.within || ""].join(" ").toLowerCase();
+      }
+      const W = window.innerWidth, H = window.innerHeight;
+      let drawn = 0;
+      const lv = (g) => levelOf.get(g) || 1;
+      if (!mapHide) for (const g of [...list].sort((a, b) => lv(a) - lv(b))) for (const r of g.rects) {
+        if (drawn >= 600 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+        const big = (r.right - r.left) * (r.bottom - r.top) > 0.25 * W * H;
+        const b = div(`rl-map-box rl-map-${map} rl-map-d${lv(g)}${big ? " rl-map-big" : ""}`, mapLayer);
+        b.style.left = px(r.left);
+        b.style.top = px(r.top);
+        b.style.width = px(r.right - r.left);
+        b.style.height = px(r.bottom - r.top);
+        if (r.right - r.left >= 36) div(r.top < 16 ? "rl-map-label rl-map-label-in" : "rl-map-label", b).textContent = g.name;
+        mapBoxes.push({ el: b, name: g.name });
+        drawn += 1;
+      }
+      const kindsN = new Set(list.map((g) => g.name)).size;
+      const panel = div(`rl-map-panel rl-map-panel-${map}${mapMin ? " rl-map-min" : ""}`, mapLayer);
+      const head = div("rl-map-head", panel);
+      div("rl-map-title", head).textContent = map === "component" ? "Components on this page" : "Custom parts on this page";
+      const tool = (svg, label, on) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "rl-map-tool";
+        b.innerHTML = svg;
+        b.title = label;
+        b.setAttribute("aria-label", label);
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          on();
+        });
+        head.appendChild(b);
+      };
+      tool(mapHide ? SVG.eyeOff : SVG.eye, mapHide ? "Show the outlines" : "Hide the outlines", () => {
+        mapHide = !mapHide;
+        drawMap();
+      });
+      tool(mapMin ? SVG.unfold : SVG.fold, mapMin ? "Show the list" : "Hide the list", () => {
+        mapMin = !mapMin;
+        drawMap();
+      });
+      div("rl-map-sub", panel).textContent = list.length ? `${kindsN} kind${kindsN === 1 ? "" : "s"}, ${list.length} placed · drag the card anywhere · ${map === "component" ? "Alt + C" : "Alt + X"} or Esc closes` : map === "component" ? "No components found. This page tells nothing about where its parts come from." : "No custom parts found. This page tells nothing about where its parts come from.";
+      if (list.length) {
+        const key = div(`rl-map-key rl-map-${map}`, panel);
+        for (const [d, word] of [[1, "On the page"], [2, "Inside another"], [3, "Two levels in"]]) {
+          const k = div(`rl-map-key-item rl-map-${map} rl-map-d${d}`, key);
+          div("rl-map-dot", k);
+          k.append(word);
+        }
+      }
+      let search = null;
+      if (list.length) {
+        search = document.createElement("input");
+        search.type = "search";
+        search.className = "rl-map-search";
+        search.placeholder = "Search names or files";
+        search.setAttribute("aria-label", "Search the parts on this page");
+        search.spellcheck = false;
+        search.autocomplete = "off";
+        search.value = mapQuery;
+        search.addEventListener("input", () => {
+          mapQuery = search.value;
+          renderRows();
+        });
+        for (const t of ["keydown", "keyup", "keypress"]) search.addEventListener(t, (e) => {
+          if (!e.altKey && e.key !== "Escape") e.stopPropagation();
+        });
+        panel.appendChild(search);
+      }
+      const rows = div("rl-map-rows", panel);
+      mapLayer.dataset.map = map;
+      renderRows();
+      if (wasMap === map) {
+        rows.scrollTop = wasTop;
+        light(lit);
+      }
+      place(panel);
+      dragFrom(panel);
+      if (search && !mapMin && (typing2 || wasMap !== map)) {
+        search.focus({ preventScroll: true });
+        if (caret) search.setSelectionRange(caret[0], caret[1]);
+      }
+    };
+    const queueMap = (e) => {
+      if (e && e.target && e.target.nodeType === 1 && e.target.closest(".mdt-ruler")) return;
+      if (map && !mapQueued) mapQueued = requestAnimationFrame(drawMap);
+    };
+    const kinds = /* @__PURE__ */ new WeakMap();
+    const texts = /* @__PURE__ */ new Map();
+    const textOf = (file) => {
+      if (!texts.has(file)) {
+        const tail = file.includes("/src/") ? "/src/" + file.split("/src/").slice(1).join("/src/") : null;
+        const tries = [`/@fs/${file.replace(/^\/+/, "")}?raw`, tail && `${tail}?raw`].filter(Boolean);
+        texts.set(file, (async () => {
+          for (const u of tries) {
+            try {
+              const r = await fetch(encodeURI(u));
+              if (!r.ok) continue;
+              const body = await r.text();
+              const m = /^export default ("(?:[^"\\]|\\.)*")/.exec(body);
+              if (m) return JSON.parse(m[1]);
+            } catch {
+            }
+          }
+          return null;
+        })());
+      }
+      return texts.get(file);
+    };
+    const nameFromSource = (k) => {
+      if (!k || k.kind !== "component" || !k.src || !k.src.line || k.named) return;
+      k.named = true;
+      textOf(k.src.path).then((text) => {
+        const row = text && text.split(/\r?\n/)[k.src.line - 1];
+        const m = row && /<\s*([A-Za-z_$][\w$.]*)/.exec(row.slice(Math.max(0, k.src.col - 2)));
+        if (m && m[1] !== k.name) {
+          k.name = m[1];
+          redraw();
+        }
+      }, () => {
+      });
+    };
+    const kindOf = (el) => {
+      if (kinds.has(el)) return kinds.get(el);
+      let k = null;
+      try {
+        k = readKind(el);
+        if (k === void 0) {
+          const html = document.documentElement;
+          html.removeAttribute("data-rl-kind");
+          el.dispatchEvent(new CustomEvent("rl-kind-ask", { bubbles: true, composed: true }));
+          const said = html.getAttribute("data-rl-kind");
+          html.removeAttribute("data-rl-kind");
+          k = said ? JSON.parse(said) : null;
+        }
+      } catch {
+        k = null;
+      }
+      kinds.set(el, k || null);
+      nameFromSource(k);
+      return k || null;
+    };
     const aim = () => {
       if (!last) return;
       const el = document.elementFromPoint(last.x, last.y);
-      const next = ours(el) ? null : el;
+      let next = null;
+      if (el && !ours(el)) {
+        next = deepest(el, last.x, last.y);
+        const over = passed(next, last.x, last.y);
+        if (over) next = deepest(over, last.x, last.y);
+      }
       if (next !== base) {
         base = next;
         lift = 0;
@@ -828,6 +1396,7 @@
       alt = false;
       frozen = false;
       pin = null;
+      levels = [];
       lift = 0;
       base = null;
       redraw();
@@ -903,6 +1472,34 @@
         if (held && !alt) hold();
         return;
       }
+      if (e.altKey && (e.code === "KeyC" || e.code === "KeyX") && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.repeat) return;
+        const want = e.code === "KeyC" ? "component" : "custom";
+        map = map === want ? null : want;
+        mapQuery = "";
+        lit = null;
+        drawMap();
+        return;
+      }
+      if (e.key === "Escape" && map && mapQuery && e.target && e.target.classList && e.target.classList.contains("rl-map-search")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        mapQuery = "";
+        e.target.value = "";
+        renderRows();
+        return;
+      }
+      if (e.key === "Escape" && map && !(held || frozen || pin)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        map = null;
+        mapQuery = "";
+        lit = null;
+        drawMap();
+        return;
+      }
       if (e.key === "Escape" && (held || frozen || pin)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -911,14 +1508,43 @@
         clear();
         return;
       }
+      if (pin && (alt || frozen) && e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.shiftKey) {
+          const lv = levels.pop();
+          if (lv) pin = lv.parent;
+          else {
+            const up = outerOf(pin);
+            if (up && up !== document.body && up !== document.documentElement) pin = up;
+          }
+        } else {
+          const kids = childrenOf(pin);
+          if (kids.length) {
+            levels.push({ kids, at: 0, parent: pin });
+            pin = kids[0];
+          }
+        }
+        redraw();
+        return;
+      }
+      if (pin && level() && (alt || frozen) && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const lv = level(), n = lv.kids.length;
+        lv.at = (lv.at + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : n - 1)) % n;
+        pin = lv.kids[lv.at];
+        redraw();
+        return;
+      }
       if (!alt || !(e.altKey || held)) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         e.stopImmediatePropagation();
         const read = known.get(pin || aimed());
         if (read) {
-          const n = read.states.length;
-          tab = (tab + (e.key === "ArrowRight" ? 1 : n - 1)) % n;
+          const shown = shownOf(read), n = shown.length, at = Math.max(0, shown.indexOf(tab));
+          tab = shown[(at + (e.key === "ArrowRight" ? 1 : n - 1)) % n];
           redraw();
         }
         return;
@@ -952,6 +1578,7 @@
         aim();
         const el = aimed();
         pin = el && el !== pin ? el : null;
+        levels = [];
         redraw();
       }
     };
@@ -964,6 +1591,8 @@
     window.addEventListener("keyup", onKeyUp, true);
     window.addEventListener("scroll", redraw, true);
     window.addEventListener("resize", redraw);
+    window.addEventListener("scroll", queueMap, true);
+    window.addEventListener("resize", queueMap);
     window.addEventListener("blur", onBlur);
     for (const type of POINTER) window.addEventListener(type, onPointer, true);
     offMeasure = () => {
@@ -972,6 +1601,10 @@
       window.removeEventListener("keyup", onKeyUp, true);
       window.removeEventListener("scroll", redraw, true);
       window.removeEventListener("resize", redraw);
+      window.removeEventListener("scroll", queueMap, true);
+      window.removeEventListener("resize", queueMap);
+      if (mapQueued) cancelAnimationFrame(mapQueued);
+      mapLayer.remove();
       window.removeEventListener("blur", onBlur);
       for (const type of POINTER) window.removeEventListener(type, onPointer, true);
       if (queued) cancelAnimationFrame(queued);

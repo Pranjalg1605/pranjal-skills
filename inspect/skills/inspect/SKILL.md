@@ -58,7 +58,11 @@ Never do these steps for them by driving their browser, and never change their b
 | Alt + click | Fixes the part. Hover another for the distance between the two. Letting go of Alt keeps it on screen for a screenshot. |
 | Alt + H | Keeps inspecting on with no key held. Alt + H or Esc lets go. |
 | Alt + Up / Down | Steps out to the surrounding box, and back in. |
-| Left / Right, or the tabs on the card | Switches the state shown: Default, Hover, Active, Focused, Disabled. |
+| Enter, on a fixed part | Selects the parts inside it, all outlined. Left / Right moves along them; Enter again goes further in. |
+| Shift + Enter, on a fixed part | Selects the bigger part around it, one step out per press (after Enter, it first goes back out). |
+| Left / Right, or the tabs on the card | Switches the state shown. Only states that look different from Default get a tab. |
+| Alt + C | Outlines every library component on the page, with a list: search it, open a part to see what it draws inside, drag the list anywhere, hide the outlines. Alt + C again or Esc closes. |
+| Alt + X | The same for the product's own custom parts. |
 | Click a colour row on a fixed card | Copies "Name #HEX". |
 | Esc | Clears what is on screen. |
 
@@ -117,6 +121,8 @@ runs, and the add-on stands down on that page (its small window says so). Use th
   "Off palette, near …" with the nearest step; the hex is always exact.
 - **A state painted by a script** (a menu row highlighted by code) shows only as it stands; states drawn by the
   page's styles are all read.
+- **Alt + C and Alt + X need a React product running in development mode** (the usual local `npm run dev`). On
+  anything else the list is empty; every other key still works.
 - **Chrome, Edge and other Chromium browsers only.**
 - **It needs Node.js** on the computer, for the set-up step.
 

@@ -65,6 +65,10 @@ A design tool's inspect panel, on the real running product: hold Alt over a part
 | Alt + H | Keeps inspecting on with no key held. |
 | Alt + Up / Down | Steps out to the surrounding box, and back in. |
 | Left / Right on the card | The part's states: Default, Hover, Active, Focused, Disabled. |
+| Enter, on a fixed part | Selects the parts inside it; Left / Right moves along them. |
+| Shift + Enter, on a fixed part | Selects the bigger part around it, one step out per press. |
+| Alt + C | Outlines every library component on the page, with a list you can search, open and drag. |
+| Alt + X | The same for the product's own custom parts. |
 | Esc | Clears what is on screen. |
 
 On a Mac, Alt is the Option key.
